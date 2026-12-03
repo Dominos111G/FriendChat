@@ -80,6 +80,9 @@ app.get('/tou', (req, res) => { res.render('help/terms-of-use', getSession(req))
 app.get('/privacy-policy', (req, res) => { res.render('help/privacy-policy', getSession(req)); });
 app.get('/cookie-policy', (req, res) => { res.render('help/cookie-policy', getSession(req)); });
 app.get('/safety-and-health', (req, res) => { res.render('help/safety-and-health', getSession(req)); });
+app.get('/about', (req, res) => { res.render('help/about', getSession(req)); });
+app.get('/contact', (req, res) => { res.render('help/contact', getSession(req)); });
+app.get('/help', (req, res) => { res.render('help/help', getSession(req)); });
 // REST API kont użytkowników: rejestracja, logowanie i aktualizacja profilu.
 app.post('/logout', userLogout);
 app.post('/api/user/verifyToken', verifyUserToken);
