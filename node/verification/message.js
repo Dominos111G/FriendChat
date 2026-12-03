@@ -1,6 +1,7 @@
 import en_words from './words/en.json' with { type: 'json' };
 import pl_words from './words/pl.json' with { type: 'json' };
 
+// Filtry słów dzielą treści blokowane całkowicie i automatycznie maskowane.
 const highSeverityWords = 
   [...en_words, ...pl_words].filter(w => w.severity > 1).map(w => w.word);
 const lowSeverityWords = 

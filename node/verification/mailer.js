@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 
+// Konfiguruje jednego transportera SMTP używanego do wszystkich maili aktywacyjnych.
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP2GO_HOST,
   port: process.env.SMTP2GO_PORT,

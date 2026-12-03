@@ -10,6 +10,7 @@ import {
 } from './firebaseController.js';
 import { sendActivationEmail } from '../verification/mailer.js';
 
+// Formatuje dokument Firestore do danych zapisanych w sesji Express.
 function getSessionUser(userDoc) {
   const userData = userDoc.data();
   return {
@@ -26,6 +27,7 @@ function getSessionUser(userDoc) {
 
 export async function loginUser(req, res) {
   try {
+    // Weryfikuje dane logowania, aktywność konta i hasło hashowane bcrypt.
     const username = req.body.username;
     const password = req.body.password;
     const remember = (Boolean(req.body.remember) || false);
@@ -54,6 +56,7 @@ export async function loginUser(req, res) {
 
     const asyncOperations = [];
 
+    // Opcjonalny token pozwala przywrócić sesję po zamknięciu przeglądarki.
     if (remember) {
       const rememberToken = randomBytes(32).toString('base64url');
       const tokensRef = getTokensCollection();
@@ -108,6 +111,7 @@ export async function loginUser(req, res) {
 
 export async function registerUser(req, res) {
   try {
+    // Waliduje profil i dane dostępowe przed utworzeniem nieaktywnego konta.
     const username = String(req.body.username || '').trim();
     const email = String(req.body.email || '').trim();
     const password = req.body.password;
@@ -159,6 +163,7 @@ export async function registerUser(req, res) {
     const verifyCode = Math.random().toString(36).slice(2, 8).toUpperCase();
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // Konto musi zostać zweryfikowane kodem wysłanym na adres e-mail.
     await usersRef.add({ 
       username, 
       email, 
@@ -211,6 +216,7 @@ export async function userLogout(req, res) {
 }
 
 export async function restoreUserFromToken(req) {
+  // Odtwarza sesję użytkownika na podstawie ważnego tokena „remember me”.
   if (req.session?.user?.id) {
     return false;
   }
@@ -253,6 +259,7 @@ export async function restoreUserFromToken(req) {
 
 export async function resendVerificationEmail(req, res) {
   try {
+    // Generuje nowy kod tylko po pomyślnej transakcji i zakończeniu cooldownu.
     const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
     if (!email) {
       return res.status(400).json({ success: false, message: 'Email is required.' });
@@ -321,6 +328,7 @@ export async function resendVerificationEmail(req, res) {
 
 export async function verifyUser(req, res) {
   try {
+    // Aktywuje konto po sprawdzeniu kodu i czasu jego ważności.
     const email = String(req.body.email || '').trim();
     const code = String(req.body.code || '').trim();
 
@@ -403,6 +411,7 @@ export async function verifyUserToken(req, res) {
 
 export async function updateMain(req, res) {
   try {
+    // Aktualizuje nazwę użytkownika, e-mail albo hasło na podstawie akcji.
     const userId = req.session?.user?.id;
     if (!userId) {
       return res.status(401).json({ success: false, message: 'User is not authenticated.' });
@@ -489,6 +498,7 @@ export async function updateMain(req, res) {
 
 export async function updateAbout(req, res) {
   try {
+    // Aktualizuje dane profilu i jednocześnie odświeża zawartość sesji.
     const userId = req.session?.user?.id;
     if (!userId) {
       return res.status(401).json({ success: false, message: 'User is not authenticated.' });

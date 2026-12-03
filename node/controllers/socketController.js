@@ -2,12 +2,14 @@ import { verifyMessage } from '../verification/message.js';
 
 import { connectedUsers, searchingUsers, connectedPairs } from '../holders/usersHolder.js'
 
+// Dozwolone stany i limity danych przychodzących z połączenia Socket.IO.
 const validStatuses = ['Idle', 'Searching', 'Connected'];
 const validGenders = ['-', 'Male', 'Female', 'Other'];
 const maxAge = 120;
 const maxMessageLength = 1000;
 
 function getConnectionId(socket) {
+  // Zalogowani użytkownicy mają stałe ID; goście są identyfikowani przez socket.
   const userId = socket.request.session?.user?.id;
   return userId ? String(userId) : `socket_${socket.id}`;
 }
@@ -26,6 +28,7 @@ function getText(value, field, maxLength) {
 }
 
 function validateInfo(data, session) {
+  // Waliduje publiczny profil widoczny podczas parowania użytkowników.
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return { valid: false, reason: 'Info must be an object.' };
   }
@@ -82,6 +85,7 @@ function getSessionInfo(session) {
 }
 
 function validatePref(data) {
+  // Waliduje preferencje wieku, płci i kraju dla zalogowanych użytkowników.
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return { valid: false, reason: 'Pref must be an object.' };
   }
@@ -108,6 +112,7 @@ function validatePref(data) {
 }
 
 export function changeUserStatus(socketId, newStatus) {
+  // Centralnie zmienia stan i usuwa użytkownika z kolejki wyszukiwania.
   if (!validStatuses.includes(newStatus)) {
     console.error(`Invalid status: ${newStatus}`);
     return;
@@ -146,6 +151,7 @@ export function changeUserStatus(socketId, newStatus) {
 }
 
 function tryToPairUsers() {
+  // Pętla co sekundę dobiera tekstowo lub wideo pierwszą pasującą parę.
   for (const [socketIdA, userA] of searchingUsers) {
     for (const [socketIdB, userB] of searchingUsers) {
       if (socketIdA === socketIdB) continue;
@@ -166,6 +172,7 @@ function tryToPairUsers() {
 }
 
 function leaveChat(connectionId) {
+  // Rozłącza parę i powiadamia partnera o opuszczeniu pokoju.
   const partnerId = connectedPairs.get(connectionId);
   changeUserStatus(connectionId, 'Idle');
 
@@ -214,6 +221,7 @@ export function registerServerSocket(io){
 
   io.on('connection', (socket) => {
     const connectionId = socket.data.connectionId;
+    // Zapobiega równoległym sesjom tego samego użytkownika.
     const previousUser = connectedUsers.get(connectionId);
     if (previousUser) {
       leaveChat(connectionId);

@@ -6,6 +6,7 @@ import cors from 'cors';
 import path from 'path';
 import { Server } from 'socket.io';
 
+// Główny serwer HTTP: trasy stron i REST API łączy z logiką kontrolerów.
 import { registerServerSocket } from './controllers/socketController.js';
 
 import { 
@@ -27,6 +28,7 @@ app.set('views', publicDir);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
+// Jedna sesja Express jest współdzielona przez HTTP i połączenia Socket.IO.
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'not!a&secret',
   resave: false,            // Nie zapisuj sesji ponownie, jeśli nic się w niej nie zmieniło
@@ -52,12 +54,14 @@ const DEFAULT_SESSION = {
   }
 }
 function getSession(req) {
+  // Zawsze zwraca kompletny obiekt danych użytkownika dla widoków EJS.
   return { user: { ...DEFAULT_SESSION.user, ...req.session.user } };
 }
 
 app.use(express.static(publicDir));
 app.get('/', async (req, res) => {
   try {
+    // Próbuje przywrócić zalogowanego użytkownika z tokena zapamiętania.
     if (!req.session.user?.id) {
       await restoreUserFromToken(req);
     }
@@ -76,7 +80,7 @@ app.get('/tou', (req, res) => { res.render('help/terms-of-use', getSession(req))
 app.get('/privacy-policy', (req, res) => { res.render('help/privacy-policy', getSession(req)); });
 app.get('/cookie-policy', (req, res) => { res.render('help/cookie-policy', getSession(req)); });
 app.get('/safety-and-health', (req, res) => { res.render('help/safety-and-health', getSession(req)); });
-// User API
+// REST API kont użytkowników: rejestracja, logowanie i aktualizacja profilu.
 app.post('/logout', userLogout);
 app.post('/api/user/verifyToken', verifyUserToken);
 app.post('/api/user/login', loginUser);
@@ -85,7 +89,7 @@ app.post('/api/user/verify', verifyUser);
 app.post('/api/user/verify/resend', resendVerificationEmail);
 app.post('/api/user/update/main', updateMain); // username, email, password
 app.post('/api/user/update/about', updateAbout);
-// Reports API
+// REST API raportów: listy kategorii, zgłoszenia i ich usuwanie.
 app.get('/api/report/helper', getReportHelper);
 app.post('/api/report/create', createReport);
 app.post('/api/report/get', getReport);

@@ -3,6 +3,7 @@ import symbols from './symbols.json' with { type: 'json' };
 
 const DIGITS = Object.keys(symbols);
 
+// Tworzy pięciocyfrowe wyzwanie ważne przez pięć minut.
 export function createChallenge() {
   const code = Array.from({ length: 5 }, () => DIGITS[randomInt(DIGITS.length)]).join('');
   return {

@@ -1,6 +1,7 @@
 import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
+// Warstwa dostępu do Firestore; pozostały kod korzysta z nazwanych kolekcji.
 function initializeFirestore() {
   if (getApps().length === 0) {
     if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {

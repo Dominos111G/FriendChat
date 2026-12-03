@@ -6,6 +6,7 @@ import {
   getReportsCollection
 } from './firebaseController.js';
 
+// Kategorie dostępne w formularzu raportowania obiektów czatu i użytkowników.
 const reportHelper = {
   types: ["message", "chat", "user"],
   category: {
@@ -46,6 +47,7 @@ export function getReportHelper(req, res) {
 
 export async function createReport(req, res) {
   try {
+    // Pobiera dane zgłoszenia i identyfikuje zarówno zgłaszającego, jak i cel.
     const userId = req.body.userId;
     const reporterId = req.body.reporterId;
     const reportType = req.body.reportType;
@@ -85,6 +87,7 @@ export async function createReport(req, res) {
 
 export async function getReport(req, res) {
   try {
+    // Pobiera wszystkie zgłoszenia powiązane z jednym identyfikatorem użytkownika.
     const { userId } = req.params; // .../api/reports/get/USERID
       
     if (!userId) {
