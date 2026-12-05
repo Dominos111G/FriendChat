@@ -29,7 +29,18 @@
     <button id="MicrophoneButton" type="button" disabled>Mute microphone</button>
     <button id="CameraButton" type="button" disabled>Turn camera off</button>
   </main>
-
+  <script>
+    let preventExit = false;
+    document.getElementById("StartButton").addEventListener("click", () => {
+        preventExit = !preventExit;
+    });
+    window.addEventListener("beforeunload", (event) => {
+        if (preventExit) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
+    });
+  </script>
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/js/video.js"></script>
   <script src="/js/sounds.js"></script>

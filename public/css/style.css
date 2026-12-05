@@ -44,3 +44,20 @@
     pointer-events: none;
     opacity: 0.4;
 }
+#text{
+    padding: 10px;
+    text-align: center;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+@media screen and (max-width: 800px) {
+    #panel {
+        height: auto;
+        width: 90%;
+        margin: 5%;
+    }
+    #chat, #video {
+        width: 80%;
+    }
+}

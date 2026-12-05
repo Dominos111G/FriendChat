@@ -46,7 +46,7 @@ button{
 button:hover{
     background-color: var(--dark-hover);
 }
-@media (max-width: 420px){
+@media screen and (max-width: 800px){
     dl{ 
         grid-template-columns: 1fr; 
         gap: 2px;
@@ -54,4 +54,12 @@ button:hover{
     dd{ 
         margin-bottom: 10px; 
     } 
+    #panel {
+        height: auto;
+        width: 90%;
+        margin: 5%;
+    }
+    #chat, #video {
+        width: 80%;
+    }
 }

@@ -141,6 +141,16 @@
         startBtn.textContent = "Leave Chat";
       });
     }
+    let preventExit = false;
+    document.getElementById("StartButton").addEventListener("click", () => {
+        preventExit = !preventExit;
+    });
+    window.addEventListener("beforeunload", (event) => {
+        if (preventExit) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
+    });
   </script>
   <script src="/js/sounds.js"></script>
   <%- include('../elements/footer.ejs') %>
