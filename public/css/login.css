@@ -9,7 +9,7 @@ label{
 }
 .shadow{
     height: auto;
-    width: 500px;
+    width: 50%;
     background-color: var(--dark-panels);
     border: 2px solid black;
     border-radius: 25px;
@@ -28,4 +28,12 @@ button{
 }
 button:hover{
     background-color: var(--dark-hover);
+}
+
+@media screen and (max-width: 800px){
+    .shadow{
+        height: auto;
+        width: 90%;
+        margin: auto 5% auto 5%;
+    }
 }

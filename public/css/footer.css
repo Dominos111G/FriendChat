@@ -12,3 +12,15 @@ footer{
     color:rgb(63, 63, 63);
     text-decoration: none;
 }
+
+@media screen and (max-width: 800px) {
+    footer{
+        font-size: small;
+        width: 100%;
+        padding: 10px;
+        text-align: center;
+    }
+    .footer-links a{
+        font-size: smaller;
+    }
+}
