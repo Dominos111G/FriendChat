@@ -1,0 +1,139 @@
+#forum-box {
+  width: 50%;
+  margin: 20px auto;
+}
+
+#cards {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.card {
+  color: white;
+  background-color: var(--dark-buttons);
+  width: auto;
+  border-radius: 8px 8px 0 0;
+  padding: 4px 14px;
+}
+
+.card:hover {
+  background-color: var(--dark-hover);
+}
+
+.selected-card {
+  background-color: var(--dark-hover);
+
+}
+
+#feed {
+  color: white;
+  background-color: var(--dark-buttons);
+  margin-top: 0;
+  border-radius: 0 10px 10px 10px;
+}
+
+.feed-post {
+  margin-top: 0;
+  padding: 8px;
+}
+
+.feed-post > a {
+  color: white;
+  text-decoration: none;
+  height: auto;
+}
+
+.post-title-link {
+  color: white;
+  text-decoration: none;
+}
+
+.post-title-link:hover .post-title {
+  text-decoration: underline;
+}
+
+.post-info {
+  font-size: smaller;
+  color: #8d8d8d;
+  margin-bottom: 8px;
+}
+
+.post-info > a {
+  color: #c7c7c7;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.post-title {
+  margin: 0 0 5px;
+
+}
+
+.post-content {
+  margin: 5px 0;
+
+}
+
+hr {
+  border: none; 
+  border-top: 2px solid var(--dark-header); 
+  width: 99%; 
+  margin: 2px auto;
+}
+
+.post-stats {
+  margin-top: 5px;
+}
+
+.stat-box {
+  padding: 5px;
+  margin-right: 5px;
+  border-radius: 50px;
+  background-color: #dbe4e93a;
+  justify-content: center;
+}
+
+.hidden-btn {
+  background-color: rgba(0, 0, 0, 0);
+  border: 0;
+  color: white;
+  cursor: pointer;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.reaction-btn svg {
+  display: block;
+  fill: white;
+}
+
+.reaction-btn .filled {
+  display: none;
+}
+
+.reaction-btn.like-btn:hover svg,
+.reaction-btn.like-btn.active svg {
+  fill: #10bd10;
+}
+
+.reaction-btn.dislike-btn:hover svg,
+.reaction-btn.dislike-btn.active svg {
+  fill: #ff2f2f;
+}
+
+.reaction-btn.active .outline {
+  display: none;
+}
+
+.reaction-btn.active .filled {
+  display: block;
+}

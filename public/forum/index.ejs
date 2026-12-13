@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FriendChat - Forum</title>  
+  <link rel="stylesheet" href="/css/all.css">
+  <link rel="stylesheet" href="/css/forum.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <!-- ADSENSE -->
+  <meta name="google-adsense-account" content="ca-pub-4659014092307821">
+</head>
+<body>
+  <%- include('../elements/header.ejs') %>
+  <div id="forum-box">
+    <div id="cards">
+      <button class="card selected-card" data-tab="popular" onclick="changeTabs('popular')">Popular</button>
+      <button class="card" data-tab="mostLikes" onclick="changeTabs('mostLikes')">Most Likes</button>
+      <button class="card" data-tab="mostViews" onclick="changeTabs('mostViews')">Most Views</button>
+      <button class="card" data-tab="newest" onclick="changeTabs('newest')">Newest</button>
+    </div>
+    <div id="feed"></div>
+  </div>
+  <%- include('../elements/footer.ejs') %>
+
+  <script>
+    const examplePosts = {
+      popular: {
+        1:  { user: "MainUser",      date: "2026-12-13 11:48", title: "Welcome to forum",                          likes: 999,  liked: 1, comments: 99 },
+        2:  { user: "AnnaKowalska",  date: "2026-12-13 11:26", title: "Jak zacząć przygodę z programowaniem?",     likes: 874,  liked: -1, comments: 76 },
+        3:  { user: "TechGuru",      date: "2026-12-13 10:48", title: "Najlepsze frameworki JS w 2025",            likes: 812,  liked: 0, comments: 64 },
+        4:  { user: "PiotrNowak",    date: "2026-12-13 09:48", title: "Poradnik: pierwszy serwer VPS",             likes: 765,  liked: 0, comments: 58 },
+        5:  { user: "Kasia_M",       date: "2026-12-13 08:48", title: "Dlaczego warto uczyć się Pythona?",         likes: 721,  liked: 0, comments: 52 },
+        6:  { user: "CodeMaster",    date: "2026-12-13 07:48", title: "CSS Grid vs Flexbox – porównanie",          likes: 698,  liked: 0, comments: 47 },
+        7:  { user: "MarekDev",      date: "2026-12-13 06:48", title: "Moje ulubione dodatki do VS Code",          likes: 654,  liked: 0, comments: 43 },
+        8:  { user: "Ola_JS",        date: "2026-12-13 05:48", title: "Async/await – wszystko co musisz wiedzieć", likes: 612,  liked: 0, comments: 39 },
+        9:  { user: "Tomek123",      date: "2026-12-13 03:48", title: "Jak zabezpieczyć stronę WWW?",              likes: 587,  liked: 0, comments: 35 },
+        10: { user: "FrontendKing",  date: "2026-12-13 01:48", title: "Responsywność bez błędów",                  likes: 543,  liked: 0, comments: 31 },
+        11: { user: "BackendPro",    date: "2026-12-12 23:48", title: "REST API czy GraphQL?",                     likes: 512,  liked: 0, comments: 28 },
+        12: { user: "ZosiaK",        date: "2026-12-12 20:48", title: "Nauka algorytmów od zera",                  likes: 487,  liked: 0, comments: 25 },
+        13: { user: "DevMarcin",     date: "2026-12-12 17:48", title: "Git – komendy które musisz znać",           likes: 456,  liked: 0, comments: 22 },
+        14: { user: "Kamil_IT",      date: "2026-12-12 15:48", title: "Jak znaleźć pierwszą pracę w IT?",          likes: 432,  liked: 0, comments: 19 },
+        15: { user: "NataliaW",      date: "2026-12-12 13:48", title: "SQL dla początkujących",                    likes: 398,  liked: 0, comments: 17 },
+        16: { user: "WebWizard",     date: "2026-12-12 11:48", title: "Docker w praktyce",                         likes: 376,  liked: 0, comments: 15 },
+        17: { user: "AdamK",         date: "2026-12-12 11:48", title: "Testowanie jednostkowe w JS",               likes: 354,  liked: 0, comments: 13 },
+        18: { user: "EwaProgrammer", date: "2026-12-12 11:48", title: "Jak zoptymalizować stronę?",                likes: 321,  liked: 0, comments: 11 },
+        19: { user: "MateuszDev",    date: "2026-12-11 11:48", title: "TypeScript – czy warto?",                   likes: 298,  liked: 0, comments: 9  },
+        20: { user: "Julia_Kod",     date: "2026-12-11 11:48", title: "Moje pierwsze portfolio",                   likes: 276,  liked: 0, comments: 7  }
+      },
+
+      mostLikes: {
+        1:  { user: "TechGuru",      date: "2026-12-11 11:48", title: "10 trików CSS, które zmienią Twoje życie", likes: 2450, liked: 0, comments: 180 },
+        2:  { user: "CodeMaster",    date: "2026-12-10 11:48", title: "Dlaczego JavaScript jest dziwny?",         likes: 2310, liked: 0, comments: 172 },
+        3:  { user: "FrontendKing",  date: "2026-12-09 11:48", title: "Najpiękniejsze biblioteki UI",             likes: 2180, liked: 0, comments: 165 },
+        4:  { user: "MarekDev",      date: "2026-12-08 11:48", title: "Mój setup programisty 2025",               likes: 2045, liked: 0, comments: 158 },
+        5:  { user: "Ola_JS",        date: "2026-12-07 11:48", title: "Jak ogarnąć React w tydzień?",             likes: 1930, liked: 0, comments: 149 },
+        6:  { user: "BackendPro",    date: "2026-12-06 11:48", title: "Node.js vs Deno vs Bun",                   likes: 1850, liked: 0, comments: 141 },
+        7:  { user: "PiotrNowak",    date: "2026-12-05 11:48", title: "Poradnik: wdrożenie na produkcję",         likes: 1760, liked: 0, comments: 134 },
+        8:  { user: "Kasia_M",       date: "2026-12-04 11:48", title: "10 błędów początkujących devów",           likes: 1680, liked: 0, comments: 127 },
+        9:  { user: "DevMarcin",     date: "2026-12-03 11:48", title: "Czysty kod – zasady, które działają",      likes: 1590, liked: 0, comments: 119 },
+        10: { user: "WebWizard",     date: "2026-12-02 11:48", title: "Jak zbudować własne API w 30 min",         likes: 1510, liked: 0, comments: 112 },
+        11: { user: "AnnaKowalska",  date: "2026-12-01 11:48", title: "Moja droga do pierwszego miliona",         likes: 1435, liked: 0, comments: 105 },
+        12: { user: "Tomek123",      date: "2026-11-30 11:48", title: "Bezpieczeństwo aplikacji webowych",        likes: 1360, liked: 0, comments: 98  },
+        13: { user: "AdamK",         date: "2026-11-29 11:48", title: "Najlepsze kursy online 2025",              likes: 1285, liked: 0, comments: 91  },
+        14: { user: "NataliaW",      date: "2026-11-28 11:48", title: "Bazy danych – od czego zacząć",            likes: 1210, liked: 0, comments: 84  },
+        15: { user: "Kamil_IT",      date: "2026-11-27 11:48", title: "Praca zdalna – moje doświadczenia",        likes: 1135, liked: 0, comments: 77  },
+        16: { user: "ZosiaK",        date: "2026-11-26 11:48", title: "Algorytmy, które warto znać",              likes: 1060, liked: 0, comments: 70  },
+        17: { user: "MateuszDev",    date: "2026-11-25 11:48", title: "TypeScript – mój ulubiony język",          likes: 985,  liked: 0, comments: 63  },
+        18: { user: "EwaProgrammer", date: "2026-11-24 11:48", title: "Optymalizacja obrazów na stronie",         likes: 910,  liked: 0, comments: 56  },
+        19: { user: "Julia_Kod",     date: "2026-11-23 11:48", title: "Portfolio, które dostało 10/10",           likes: 835,  liked: 0, comments: 49  },
+        20: { user: "MainUser",      date: "2026-11-22 11:48", title: "Dziękuję za 10k obserwujących!",           likes: 760,  liked: 0, comments: 42  }
+      },
+
+      mostViews: {
+        1:  { user: "TechGuru",      date: "2026-12-10 11:48", title: "Jak zacząć w IT w 2025 – kompletny przewodnik", likes: 890, liked: 0, comments: 67, views: 125000 },
+        2:  { user: "FrontendKing",  date: "2026-12-09 11:48", title: "HTML w 1 godzinę – kurs dla początkujących",    likes: 812, liked: 0, comments: 61, views: 118400 },
+        3:  { user: "CodeMaster",    date: "2026-12-08 11:48", title: "CSS od zera do bohatera",                       likes: 774, liked: 0, comments: 55, views: 109800 },
+        4:  { user: "MarekDev",      date: "2026-12-07 11:48", title: "JavaScript – 20 rzeczy, które musisz znać",     likes: 730, liked: 0, comments: 49, views: 101200 },
+        5:  { user: "BackendPro",    date: "2026-12-06 11:48", title: "Node.js – budowa pierwszego API",               likes: 688, liked: 0, comments: 44, views: 94500  },
+        6:  { user: "Ola_JS",        date: "2026-12-05 11:48", title: "React hooks – praktyczny przewodnik",           likes: 645, liked: 0, comments: 39, views: 88700  },
+        7:  { user: "PiotrNowak",    date: "2026-12-04 11:48", title: "Jak wdrożyć aplikację na serwer",               likes: 602, liked: 0, comments: 35, views: 82600  },
+        8:  { user: "Kasia_M",       date: "2026-12-03 11:48", title: "Python – pierwsze kroki",                       likes: 568, liked: 0, comments: 31, views: 76900  },
+        9:  { user: "DevMarcin",     date: "2026-12-02 11:48", title: "Git i GitHub – pełny kurs",                     likes: 534, liked: 0, comments: 27, views: 71200  },
+        10: { user: "WebWizard",     date: "2026-12-01 11:48", title: "Docker dla początkujących",                     likes: 498, liked: 0, comments: 23, views: 65400  },
+        11: { user: "AnnaKowalska",  date: "2026-11-30 11:48", title: "Jak zostać frontend developerem",               likes: 462, liked: 0, comments: 19, views: 59800  },
+        12: { user: "Tomek123",      date: "2026-11-29 11:48", title: "Bezpieczeństwo stron – 10 zasad",               likes: 427, liked: 0, comments: 16, views: 54100  },
+        13: { user: "AdamK",         date: "2026-11-28 11:48", title: "Testy jednostkowe w praktyce",                  likes: 391, liked: 0, comments: 13, views: 48700  },
+        14: { user: "NataliaW",      date: "2026-11-27 11:48", title: "SQL – zapytania od podstaw",                    likes: 356, liked: 0, comments: 11, views: 43200  },
+        15: { user: "Kamil_IT",      date: "2026-11-26 11:48", title: "Jak przygotować się do rozmowy rekrutacyjnej",  likes: 321, liked: 0, comments: 9,  views: 37900  },
+        16: { user: "ZosiaK",        date: "2026-11-25 11:48", title: "Algorytmy sortowania – wizualnie",              likes: 287, liked: 0, comments: 7,  views: 32600  },
+        17: { user: "MateuszDev",    date: "2026-11-24 11:48", title: "TypeScript – wprowadzenie",                     likes: 254, liked: 0, comments: 5,  views: 27400  },
+        18: { user: "EwaProgrammer", date: "2026-11-23 11:48", title: "Optymalizacja wydajności stron",                likes: 221, liked: 0, comments: 4,  views: 22300  },
+        19: { user: "Julia_Kod",     date: "2026-11-22 11:48", title: "Portfolio – jak je zbudować",                   likes: 189, liked: 0, comments: 3,  views: 17500  },
+        20: { user: "MainUser",      date: "2026-11-21 11:48", title: "Podsumowanie roku na forum",                    likes: 156, liked: 0, comments: 2,  views: 12800  }
+      },
+
+      newest: {
+        1:  { user: "MainUser",      date: "2026-12-13 12:58", title: "Witajcie na nowym forum!",                     likes: 3,  liked: 0, comments: 0 },
+        2:  { user: "AnnaKowalska",  date: "2026-12-13 12:52", title: "Pytanie o React 19",                           likes: 2,  liked: 0, comments: 1 },
+        3:  { user: "TechGuru",      date: "2026-12-13 12:45", title: "Nowy artykuł o AI w kodzie",                   likes: 5,  liked: 0, comments: 2 },
+        4:  { user: "PiotrNowak",    date: "2026-12-13 12:38", title: "Problem z deploymentem",                       likes: 1,  liked: 0, comments: 0 },
+        5:  { user: "Kasia_M",       date: "2026-12-13 12:29", title: "Szukam kursu Pythona",                         likes: 2,  liked: 0, comments: 1 },
+        6:  { user: "CodeMaster",    date: "2026-12-13 12:15", title: "Nowy framework CSS?",                          likes: 4,  liked: 0, comments: 2 },
+        7:  { user: "MarekDev",      date: "2026-12-13 11:58", title: "Mój nowy setup – zdjęcia",                     likes: 7,  liked: 0, comments: 3 },
+        8:  { user: "Ola_JS",        date: "2026-12-13 11:48", title: "Async/await – szybkie pytanie",                likes: 3,  liked: 0, comments: 1 },
+        9:  { user: "Tomek123",      date: "2026-12-13 10:48", title: "Jak zabezpieczyć formularz?",                  likes: 2,  liked: 0, comments: 0 },
+        10: { user: "FrontendKing",  date: "2026-12-13 10:48", title: "Responsywność – nowe triki",                   likes: 6,  liked: 0, comments: 2 },
+        11: { user: "BackendPro",    date: "2026-12-13 09:48", title: "GraphQL – pierwsze wrażenia",                  likes: 4,  liked: 0, comments: 1 },
+        12: { user: "ZosiaK",        date: "2026-12-13 09:48", title: "Algorytmy – od czego zacząć?",                 likes: 3,  liked: 0, comments: 1 },
+        13: { user: "DevMarcin",     date: "2026-12-13 08:48", title: "Git rebase – pytanie",                         likes: 2,  liked: 0, comments: 0 },
+        14: { user: "Kamil_IT",      date: "2026-12-13 08:48", title: "Pierwsza rozmowa – jak się przygotować?",      likes: 5,  liked: 0, comments: 2 },
+        15: { user: "NataliaW",      date: "2026-12-13 07:48", title: "SQL – JOIN dla początkujących",                likes: 3,  liked: 0, comments: 1 },
+        16: { user: "WebWizard",     date: "2026-12-13 07:48", title: "Docker compose – pomoc",                       likes: 2,  liked: 0, comments: 0 },
+        17: { user: "AdamK",         date: "2026-12-13 06:48", title: "Testy e2e – co polecacie?",                    likes: 4,  liked: 0, comments: 1 },
+        18: { user: "EwaProgrammer", date: "2026-12-13 06:48", title: "Optymalizacja – Lighthouse 100",               likes: 8,  liked: 0, comments: 3 },
+        19: { user: "MateuszDev",    date: "2026-12-13 05:48", title: "TypeScript – generics pytanie",                likes: 3,  liked: 0, comments: 1 },
+        20: { user: "Julia_Kod",     date: "2026-12-13 05:48", title: "Moje portfolio – opinie",                      likes: 6,  liked: 0, comments: 2 }
+      }
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatPostDate(date) {
+      const postDate = new Date(date.replace(" ", "T"));
+      if (Number.isNaN(postDate.getTime())) return escapeHtml(date);
+
+      const minutes = Math.max(0, Math.floor((Date.now() - postDate.getTime()) / 60000));
+      if (minutes < 1) return "just now";
+      if (minutes < 60) return `${minutes}min ago`;
+
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+
+      const days = Math.floor(hours / 24);
+      if (days < 30) return `${days}d ago`;
+
+      return escapeHtml(date);
+    }
+
+    function generatePost(category, postId, post) {
+      const safeCategory = escapeHtml(category);
+      const safePostId = escapeHtml(postId);
+      const safeUser = escapeHtml(post.user);
+      const safeTitle = escapeHtml(post.title);
+
+      return `
+        <article class="feed-post" data-category="${safeCategory}" data-post-id="${safePostId}">
+          <div class="post-info">
+            <a href="/forum/user?u=${encodeURIComponent(post.user)}">${safeUser}</a>
+            <span> • ${formatPostDate(post.date)}</span>
+          </div>
+          <a class="post-title-link" href="/forum/post?p=${encodeURIComponent(postId)}">
+            <h3 class="post-title">${safeTitle}</h3>
+          </a>
+          <div class="post-stats">
+            <span class="stat-box">
+              <button class="hidden-btn reaction-btn like-btn" type="button" aria-label="Lubię to" aria-pressed="false" onclick="likePost('${safeCategory}','${safePostId}')">
+                <svg class="outline" height="16" viewBox="0 0 20 20" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 19a3.966 3.966 0 01-3.96-3.962V10.98H2.838a1.731 1.731 0 01-1.605-1.073 1.734 1.734 0 01.377-1.895L9.364.254a.925.925 0 011.272 0l7.754 7.759c.498.499.646 1.242.376 1.894-.27.652-.9 1.073-1.605 1.073h-3.202v4.058A3.965 3.965 0 019.999 19H10ZM2.989 9.179H7.84v5.731c0 1.13.81 2.163 1.934 2.278a2.163 2.163 0 002.386-2.15V9.179h4.851L10 2.163 2.989 9.179Z"></path>
+                </svg>
+                <svg class="filled" height="16" viewBox="0 0 20 20" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 19a3.966 3.966 0 01-3.96-3.962V10.98H2.838a1.731 1.731 0 01-1.605-1.073 1.734 1.734 0 01.377-1.895L9.364.254a.925.925 0 011.272 0l7.754 7.759c.498.499.646 1.242.376 1.894-.27.652-.9 1.073-1.605 1.073h-3.202v4.058A3.965 3.965 0 019.999 19H10Z"></path>
+                </svg>
+              </button>
+              <span class="like-count">${post.likes}</span>
+              <button class="hidden-btn reaction-btn dislike-btn" type="button" aria-label="Nie lubię tego" aria-pressed="false" onclick="dislikePost('${safeCategory}','${safePostId}')">
+                <svg class="outline" height="16" viewBox="0 0 20 20" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 1a3.966 3.966 0 013.96 3.962V9.02h3.202c.706 0 1.335.42 1.605 1.073.27.652.122 1.396-.377 1.895l-7.754 7.759a.925.925 0 01-1.272 0l-7.754-7.76a1.734 1.734 0 01-.376-1.894c.27-.652.9-1.073 1.605-1.073h3.202V4.962A3.965 3.965 0 0110 1Zm7.01 9.82h-4.85V5.09c0-1.13-.81-2.163-1.934-2.278a2.163 2.163 0 00-2.386 2.15v5.859H2.989l7.01 7.016 7.012-7.016Z"></path>
+                </svg>
+                <svg class="filled" height="16" viewBox="0 0 20 20" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 1a3.966 3.966 0 013.96 3.962V9.02h3.202c.706 0 1.335.42 1.605 1.073.27.652.122 1.396-.377 1.895l-7.754 7.759a.925.925 0 01-1.272 0l-7.754-7.76a1.734 1.734 0 01-.376-1.894c.27-.652.9-1.073 1.605-1.073h3.202V4.962A3.965 3.965 0 0110 1Z"></path>
+                </svg>
+              </button>
+            </span>
+            <span class="stat-box">
+              <span>
+                <svg rpl="" aria-hidden="true" class="icon-comment rpl-rtl-icon" fill="currentColor" height="16" icon-name="comment" viewBox="0 0 20 20" width="16" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 1a9 9 0 00-9 9c0 1.947.79 3.58 1.935 4.957L.231 17.661A.784.784 0 00.785 19H10a9 9 0 009-9 9 9 0 00-9-9Zm0 16.2H6.162c-.994.004-1.907.053-3.045.144l-.076-.188a36.981 36.981 0 002.328-2.087l-1.05-1.263C3.297 12.576 2.8 11.331 2.8 10c0-3.97 3.23-7.2 7.2-7.2s7.2 3.23 7.2 7.2-3.23 7.2-7.2 7.2Z"></path>
+                </svg>
+                ${post.comments}
+              </span>
+            </span>
+          </div>
+        </article>
+        <hr>
+      `;
+    }
+
+    function generatePosts(category) {
+      const feed = document.getElementById("feed");
+      const posts = examplePosts[category];
+      if (!feed || !posts) return;
+
+      feed.innerHTML = Object.entries(posts)
+        .map(([postId, post]) => generatePost(category, postId, post))
+        .join("");
+    }
+
+    function changeTabs(category) {
+      if (!examplePosts[category]) return;
+
+      document.querySelectorAll(".card").forEach((card) => {
+        const selected = card.dataset.tab === category;
+        card.classList.toggle("selected-card", selected);
+        card.setAttribute("aria-selected", String(selected));
+      });
+
+      generatePosts(category);
+    }
+
+    function changeTab(category) {
+      changeTabs(category);
+    }
+
+    function updatePostReaction(category, postId, reaction) {
+      const post = examplePosts[category]?.[postId];
+      if (!post) return;
+
+      if (post.liked === reaction) {
+        post.likes -= reaction;
+        post.liked = 0;
+      } else {
+        post.likes += reaction - (post.liked || 0);
+        post.liked = reaction;
+      }
+
+      const article = document.querySelector(`.feed-post[data-category="${category}"][data-post-id="${postId}"]`);
+      if (article) {
+        article.querySelector(".like-count").textContent = post.likes;
+
+        const likeButton = article.querySelector(".like-btn");
+        const dislikeButton = article.querySelector(".dislike-btn");
+        likeButton.classList.toggle("active", post.liked === 1);
+        dislikeButton.classList.toggle("active", post.liked === -1);
+        likeButton.setAttribute("aria-pressed", String(post.liked === 1));
+        dislikeButton.setAttribute("aria-pressed", String(post.liked === -1));
+      }
+    }
+
+    function likePost(category, postId) {
+      updatePostReaction(category, postId, 1);
+    }
+
+    function dislikePost(category, postId) {
+      updatePostReaction(category, postId, -1);
+    }
+
+    changeTabs("popular");
+  </script>
+</body>
+</html>

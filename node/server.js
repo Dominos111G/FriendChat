@@ -76,6 +76,10 @@ app.get('/account', (req, res) => { res.render('account', getSession(req)); });
 app.get('/verify-account', (req, res) => { res.render('verify-account', getSession(req)); });
 app.get('/room/chat', (req, res) => { res.render('room/chat', getSession(req)); });
 app.get('/room/video', (req, res) => { res.render('room/video', getSession(req)); });
+app.get('/forum', (req, res) => { res.render('forum/index', getSession(req)); });
+app.get('/forum/post', (req, res) => { res.render('forum/post', getSession(req)); });
+app.get('/forum/user', (req, res) => { res.render('forum/user', getSession(req)); });
+
 app.get('/tou', (req, res) => { res.render('help/terms-of-use', getSession(req)); });
 app.get('/privacy-policy', (req, res) => { res.render('help/privacy-policy', getSession(req)); });
 app.get('/cookie-policy', (req, res) => { res.render('help/cookie-policy', getSession(req)); });
