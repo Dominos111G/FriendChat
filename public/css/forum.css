@@ -1,19 +1,31 @@
 #forum-box {
-  width: 50%;
+  width: min(50%, 720px);
   margin: 20px auto;
+}
+
+@media (max-width: 800px) {
+  #forum-box {
+    width: calc(100% - 32px);
+  }
 }
 
 #cards {
   width: 100%;
-  margin-bottom: 0;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .card {
   color: white;
   background-color: var(--dark-buttons);
   width: auto;
-  border-radius: 8px 8px 0 0;
-  padding: 4px 14px;
+  border: 1px solid #484848;
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
 .card:hover {
@@ -22,19 +34,31 @@
 
 .selected-card {
   background-color: var(--dark-hover);
-
+  border-color: #777;
 }
 
 #feed {
   color: white;
-  background-color: var(--dark-buttons);
+  background: transparent;
   margin-top: 0;
-  border-radius: 0 10px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .feed-post {
-  margin-top: 0;
-  padding: 8px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #3b3b3b;
+  border-radius: 10px;
+  background: var(--dark-buttons);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.feed-post:hover {
+  background: #343434;
+  border-color: #515151;
 }
 
 .feed-post > a {
@@ -65,8 +89,8 @@
 }
 
 .post-title {
-  margin: 0 0 5px;
-
+  margin: 4px 0 12px;
+  line-height: 1.25;
 }
 
 .post-content {
@@ -75,21 +99,24 @@
 }
 
 hr {
-  border: none; 
-  border-top: 2px solid var(--dark-header); 
-  width: 99%; 
-  margin: 2px auto;
+  display: none;
 }
 
 .post-stats {
-  margin-top: 5px;
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
 }
 
 .stat-box {
-  padding: 5px;
-  margin-right: 5px;
-  border-radius: 50px;
-  background-color: #dbe4e93a;
+  min-height: 28px;
+  padding: 4px 8px;
+  margin: 0;
+  border-radius: 999px;
+  background-color: #dbe4e917;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   justify-content: center;
 }
 
@@ -106,9 +133,24 @@ hr {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
+}
+
+.like-count {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  color: #d4d4d4;
+}
+
+.like-count.positive {
+  color: #35c86a;
+}
+
+.like-count.negative {
+  color: #ff6262;
 }
 
 .reaction-btn svg {
@@ -136,4 +178,32 @@ hr {
 
 .reaction-btn.active .filled {
   display: block;
+}
+
+.comment-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c7c7c7;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.comment-action:hover {
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .feed-post {
+    padding: 12px;
+  }
+
+  #cards {
+    gap: 5px;
+  }
+
+  .card {
+    flex: 1 1 45%;
+  }
 }

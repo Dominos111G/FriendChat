@@ -6,12 +6,21 @@
   <title>FriendChat - Forum</title>  
   <link rel="stylesheet" href="/css/all.css">
   <link rel="stylesheet" href="/css/forum.css">
+  <link rel="stylesheet" href="/css/forum-search.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <!-- ADSENSE -->
   <meta name="google-adsense-account" content="ca-pub-4659014092307821">
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
+  <form id="search-bar" role="search" onsubmit="return false;">
+    <input type="search" name="search" id="search" placeholder="Szukaj na forum..." aria-label="Szukaj na forum" autocomplete="off">
+    <button type="submit" aria-label="Szukaj">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M10.5 4a6.5 6.5 0 1 0 4.02 11.59l4.44 4.45a1 1 0 0 0 1.42-1.42l-4.45-4.44A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"></path>
+      </svg>
+    </button>
+  </form>
   <div id="forum-box">
     <div id="cards">
       <button class="card selected-card" data-tab="popular" onclick="changeTabs('popular')">Popular</button>
@@ -149,6 +158,9 @@
       const safePostId = escapeHtml(postId);
       const safeUser = escapeHtml(post.user);
       const safeTitle = escapeHtml(post.title);
+      const likeActive = post.liked === 1;
+      const dislikeActive = post.liked === -1;
+      const postUrl = `/forum/post?p=${encodeURIComponent(postId)}`;
 
       return `
         <article class="feed-post" data-category="${safeCategory}" data-post-id="${safePostId}">
@@ -156,12 +168,12 @@
             <a href="/forum/user?u=${encodeURIComponent(post.user)}">${safeUser}</a>
             <span> • ${formatPostDate(post.date)}</span>
           </div>
-          <a class="post-title-link" href="/forum/post?p=${encodeURIComponent(postId)}">
+          <a class="post-title-link" href="${postUrl}">
             <h3 class="post-title">${safeTitle}</h3>
           </a>
           <div class="post-stats">
             <span class="stat-box">
-              <button class="hidden-btn reaction-btn like-btn" type="button" aria-label="Lubię to" aria-pressed="false" onclick="likePost('${safeCategory}','${safePostId}')">
+              <button class="hidden-btn reaction-btn like-btn${likeActive ? " active" : ""}" type="button" aria-label="Lubię to" aria-pressed="${likeActive}" onclick="likePost('${safeCategory}','${safePostId}')">
                 <svg class="outline" height="16" viewBox="0 0 20 20" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                   <path d="M10 19a3.966 3.966 0 01-3.96-3.962V10.98H2.838a1.731 1.731 0 01-1.605-1.073 1.734 1.734 0 01.377-1.895L9.364.254a.925.925 0 011.272 0l7.754 7.759c.498.499.646 1.242.376 1.894-.27.652-.9 1.073-1.605 1.073h-3.202v4.058A3.965 3.965 0 019.999 19H10ZM2.989 9.179H7.84v5.731c0 1.13.81 2.163 1.934 2.278a2.163 2.163 0 002.386-2.15V9.179h4.851L10 2.163 2.989 9.179Z"></path>
                 </svg>
@@ -170,7 +182,7 @@
                 </svg>
               </button>
               <span class="like-count">${post.likes}</span>
-              <button class="hidden-btn reaction-btn dislike-btn" type="button" aria-label="Nie lubię tego" aria-pressed="false" onclick="dislikePost('${safeCategory}','${safePostId}')">
+              <button class="hidden-btn reaction-btn dislike-btn${dislikeActive ? " active" : ""}" type="button" aria-label="Nie lubię tego" aria-pressed="${dislikeActive}" onclick="dislikePost('${safeCategory}','${safePostId}')">
                 <svg class="outline" height="16" viewBox="0 0 20 20" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                   <path d="M10 1a3.966 3.966 0 013.96 3.962V9.02h3.202c.706 0 1.335.42 1.605 1.073.27.652.122 1.396-.377 1.895l-7.754 7.759a.925.925 0 01-1.272 0l-7.754-7.76a1.734 1.734 0 01-.376-1.894c.27-.652.9-1.073 1.605-1.073h3.202V4.962A3.965 3.965 0 0110 1Zm7.01 9.82h-4.85V5.09c0-1.13-.81-2.163-1.934-2.278a2.163 2.163 0 00-2.386 2.15v5.859H2.989l7.01 7.016 7.012-7.016Z"></path>
                 </svg>
@@ -179,13 +191,13 @@
                 </svg>
               </button>
             </span>
-            <span class="stat-box">
-              <span>
+            <span class="stat-box comment-stat">
+              <a class="comment-action" href="${postUrl}" aria-label="Otwórz post i komentarze">
                 <svg rpl="" aria-hidden="true" class="icon-comment rpl-rtl-icon" fill="currentColor" height="16" icon-name="comment" viewBox="0 0 20 20" width="16" xmlns="http://www.w3.org/2000/svg">
                   <path d="M10 1a9 9 0 00-9 9c0 1.947.79 3.58 1.935 4.957L.231 17.661A.784.784 0 00.785 19H10a9 9 0 009-9 9 9 0 00-9-9Zm0 16.2H6.162c-.994.004-1.907.053-3.045.144l-.076-.188a36.981 36.981 0 002.328-2.087l-1.05-1.263C3.297 12.576 2.8 11.331 2.8 10c0-3.97 3.23-7.2 7.2-7.2s7.2 3.23 7.2 7.2-3.23 7.2-7.2 7.2Z"></path>
                 </svg>
-                ${post.comments}
-              </span>
+                <span>${post.comments}</span>
+              </a>
             </span>
           </div>
         </article>
@@ -233,7 +245,8 @@
 
       const article = document.querySelector(`.feed-post[data-category="${category}"][data-post-id="${postId}"]`);
       if (article) {
-        article.querySelector(".like-count").textContent = post.likes;
+        const likeCount = article.querySelector(".like-count");
+        likeCount.textContent = post.likes;
 
         const likeButton = article.querySelector(".like-btn");
         const dislikeButton = article.querySelector(".dislike-btn");
