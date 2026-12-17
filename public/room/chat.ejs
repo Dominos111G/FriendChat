@@ -12,26 +12,41 @@
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
-  <div id="chatBox"></div><br>
-  <div id="buttons">
-    <button id="StartButton">New Chat</button>
-    <textarea name="messageBox" id="MessageBox" placeholder="Type your message here..."></textarea>
-    <button id="SendMessageButton">Send</button>
-  </div>
+  <main>
+    <div id="chatBox"></div><br>
+    <p id="chatStatus">Click "New Chat" to start searching.</p>
+    <div id="buttons">
+      <button id="StartButton">New Chat</button>
+      <textarea name="messageBox" id="MessageBox" placeholder="Type your message here..."></textarea>
+      <button id="SendMessageButton">Send</button>
+    </div>
+  </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/moment@2.31.0/min/moment-with-locales.min.js"></script>
   <script>
+    moment.locale(navigator.language || "en");
+    document.documentElement.lang = moment.locale();
     let partnerName = null;
     function chat(message, type){
       const chatBox = document.getElementById("chatBox");
       if(chatBox){
         const frendlyName = type == "server" ? "" : type == "client" ? "You: " : type === "partner" ? partnerName ? `${partnerName}: ` : "Guest: " : type + ": ";
         const divElement = document.createElement("div");
+        divElement.classList.add('messageDiv');
         const usernameElement = document.createElement("span");
         const messageElement = document.createElement("span");
+        const timeTooltip = document.createElement("span");
+        const messageTime = moment();
+        timeTooltip.classList.add("timeTooltip");
+        timeTooltip.textContent = messageTime.fromNow();
+        divElement.addEventListener("mouseenter", () => {
+          timeTooltip.textContent = messageTime.fromNow();
+        });
         usernameElement.textContent = frendlyName;
         messageElement.textContent = message;
         divElement.appendChild(usernameElement);
         divElement.appendChild(messageElement);
+        divElement.appendChild(timeTooltip);
         chatBox.appendChild(divElement);
         switch(type){
           case "client":
@@ -61,12 +76,47 @@
     const startBtn = document.getElementById("StartButton");
     const messageBox = document.getElementById("MessageBox");
     const sendBtn = document.getElementById("SendMessageButton");
+    const chatStatus = document.getElementById("chatStatus");
     let isChatStarted = false;
+    let searchAnimationInterval = null;
+
+    function stopSearchAnimation() {
+        if (searchAnimationInterval !== null) {
+            window.clearInterval(searchAnimationInterval);
+            searchAnimationInterval = null;
+        }
+    }
+
+    function showIdleStatus() {
+        stopSearchAnimation();
+        if (chatStatus) {
+            chatStatus.hidden = false;
+            chatStatus.textContent = 'Click "New Chat" to start searching.';
+        }
+    }
+
+    function showSearchingStatus() {
+        stopSearchAnimation();
+        if (!chatStatus) return;
+        chatStatus.hidden = false;
+        let dots = 1;
+        chatStatus.textContent = `Searching for a user${".".repeat(dots)}`;
+        searchAnimationInterval = window.setInterval(() => {
+            dots = dots % 3 + 1;
+            chatStatus.textContent = `Searching for a user${".".repeat(dots)}`;
+        }, 500);
+    }
+
+    function hideChatStatus() {
+        stopSearchAnimation();
+        if (chatStatus) chatStatus.hidden = true;
+    }
 
     socket.on("disconnect", () => {
         partnerName = null;
         isChatStarted = false;
         if (startBtn) startBtn.textContent = "New Chat";
+        showIdleStatus();
         chat("Server connection lost. Reconnect and start a new chat.", "server");
     });
     socket.on("message", (data) => {
@@ -85,15 +135,41 @@
     });
     socket.on("paired", (data) => {
         playSound("join");
-        partnerName = data?.partner?.nick;
+        const partner = data?.partner && typeof data.partner === "object" ? data.partner : {};
+        const detailsHidden = data?.detailsHidden === true;
+        const displayValue = (value) => {
+          const text = value == null ? "" : String(value).trim();
+          return text && text !== "-" ? text : "-";
+        };
+        partnerName = partner.nick;
         isChatStarted = true;
         if (startBtn) startBtn.textContent = "Leave Chat";
+        hideChatStatus();
         chat(partnerName ? `Connected with ${partnerName}` : "Connected with user", "server");
+        const partnerDetails = document.createElement("p");
+        partnerDetails.append(`Name: ${displayValue(partner.nick)} | Gender: `);
+        const appendDetail = (value, separator) => {
+          const detail = document.createElement("span");
+          detail.textContent = detailsHidden ? "[hidden]" : displayValue(value);
+          if (detailsHidden) detail.classList.add("hiddenPartnerDetail");
+          partnerDetails.append(detail, separator);
+        };
+        appendDetail(partner.gender, " | Age: ");
+        appendDetail(partner.age, " | Country: ");
+        appendDetail(partner.country, "");
+        if (detailsHidden) {
+          const loginLink = document.createElement("a");
+          loginLink.href = "/login";
+          loginLink.textContent = "Login to view more details";
+          partnerDetails.append(" | ", loginLink);
+        }
+        document.getElementById("chatBox")?.appendChild(partnerDetails);
     });
     socket.on("left", (data) => {
         partnerName = null;
         isChatStarted = false;
         if (startBtn) startBtn.textContent = "New Chat";
+        showIdleStatus();
         chat("User left the chat", "server");
     });
     function start() {
@@ -133,12 +209,15 @@
           leave();
           startBtn.textContent = "New Chat";
           isChatStarted = false;
+          partnerName = null;
+          showIdleStatus();
           return;
         }
         isChatStarted = true;
         start();
         // startBtn.disabled = false;
         startBtn.textContent = "Leave Chat";
+        showSearchingStatus();
       });
     }
     let preventExit = false;

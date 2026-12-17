@@ -1,20 +1,24 @@
-#chatBox{
+main {
     margin-top: 24px;
     margin-left: 15%;
     margin-right: 15%;
+
+}
+#chatBox{
     background-color: var(--dark-panels);
     height: 600px;
     max-height: 400px;
     height: 400px;
     overflow-y: auto;
-    width: 70%;
+    width: calc(100% - 20px);
     text-align: left;
     align-items: center;
     border: 1px solid black;
     border-radius: 12px;
+    padding: 10px;
 }
 textarea{
-    width: 50%;             
+    width: 80%;      
     resize: none;        
     field-sizing: content;
     padding: 10px;
@@ -22,15 +26,15 @@ textarea{
     border-radius: 10px;
 }
 #buttons{
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: 20px;
-    gap: 1%
+    gap: 1%;
 }
 #StartButton, #SendMessageButton{
     padding: 10px;
-    width: 9%;
+    width: 10%;
     cursor: pointer;
     border: 1px solid black;
     border-radius: 5px;
@@ -40,4 +44,34 @@ textarea{
 }
 #StartButton:hover, #SendMessageButton:hover{
     background-color: var(--dark-hover);
+}
+
+.messageDiv {
+  position: relative;
+  display: block;
+  margin: 5px;
+  cursor: pointer;
+}
+.timeTooltip {
+  visibility: hidden;
+  width: max-content;
+  background-color: black;
+  color: #ffffff;
+  text-align: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.messageDiv:hover .timeTooltip {
+  visibility: visible;
+}
+
+.hiddenPartnerDetail {
+  filter: blur(4px);
+  user-select: none;
 }
