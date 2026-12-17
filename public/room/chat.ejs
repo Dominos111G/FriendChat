@@ -12,26 +12,40 @@
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
-  <div id="chatBox"></div><br>
-  <div id="buttons">
-    <button id="StartButton">New Chat</button>
-    <textarea name="messageBox" id="MessageBox" placeholder="Type your message here..."></textarea>
-    <button id="SendMessageButton">Send</button>
-  </div>
+  <main>
+    <div id="chatBox"></div><br>
+    <div id="buttons">
+      <button id="StartButton">New Chat</button>
+      <textarea name="messageBox" id="MessageBox" placeholder="Type your message here..."></textarea>
+      <button id="SendMessageButton">Send</button>
+    </div>
+  </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/moment@2.31.0/min/moment-with-locales.min.js"></script>
   <script>
+    moment.locale(navigator.language || "en");
+    document.documentElement.lang = moment.locale();
     let partnerName = null;
     function chat(message, type){
       const chatBox = document.getElementById("chatBox");
       if(chatBox){
         const frendlyName = type == "server" ? "" : type == "client" ? "You: " : type === "partner" ? partnerName ? `${partnerName}: ` : "Guest: " : type + ": ";
         const divElement = document.createElement("div");
+        divElement.classList.add('messageDiv');
         const usernameElement = document.createElement("span");
         const messageElement = document.createElement("span");
+        const timeTooltip = document.createElement("span");
+        const messageTime = moment();
+        timeTooltip.classList.add("timeTooltip");
+        timeTooltip.textContent = messageTime.fromNow();
+        divElement.addEventListener("mouseenter", () => {
+          timeTooltip.textContent = messageTime.fromNow();
+        });
         usernameElement.textContent = frendlyName;
         messageElement.textContent = message;
         divElement.appendChild(usernameElement);
         divElement.appendChild(messageElement);
+        divElement.appendChild(timeTooltip);
         chatBox.appendChild(divElement);
         switch(type){
           case "client":
