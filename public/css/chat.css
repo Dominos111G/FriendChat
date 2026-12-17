@@ -70,3 +70,8 @@ textarea{
 .messageDiv:hover .timeTooltip {
   visibility: visible;
 }
+
+.hiddenPartnerDetail {
+  filter: blur(4px);
+  user-select: none;
+}

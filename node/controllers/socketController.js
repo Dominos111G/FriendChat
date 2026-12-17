@@ -84,6 +84,18 @@ function getSessionInfo(session) {
   return result.value;
 }
 
+function getPartnerInfoForViewer(viewer, partner) {
+  const isAuthenticated = Boolean(viewer.socket.request.session?.user?.id);
+  return {
+    partner: isAuthenticated
+      ? partner.info
+      : partner.info
+        ? { nick: partner.info.nick }
+        : null,
+    detailsHidden: !isAuthenticated
+  };
+}
+
 function validatePref(data) {
   // Waliduje preferencje wieku, płci i kraju dla zalogowanych użytkowników.
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -163,8 +175,8 @@ function tryToPairUsers() {
       connectedPairs.set(socketIdB, socketIdA);
       changeUserStatus(socketIdA, 'Connected');
       changeUserStatus(socketIdB, 'Connected');
-      userA.socket.emit('paired', { partner: userB.info, initiator: true });
-      userB.socket.emit('paired', { partner: userA.info, initiator: false });
+      userA.socket.emit('paired', { ...getPartnerInfoForViewer(userA, userB), initiator: true });
+      userB.socket.emit('paired', { ...getPartnerInfoForViewer(userB, userA), initiator: false });
       console.log(`Paired users: ${socketIdA} and ${socketIdB}`);
       break; // Exit inner loop after pairing
     }

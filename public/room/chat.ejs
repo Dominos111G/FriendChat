@@ -136,9 +136,10 @@
     socket.on("paired", (data) => {
         playSound("join");
         const partner = data?.partner && typeof data.partner === "object" ? data.partner : {};
+        const detailsHidden = data?.detailsHidden === true;
         const displayValue = (value) => {
           const text = value == null ? "" : String(value).trim();
-          return text && text !== "-" ? text : "N/A";
+          return text && text !== "-" ? text : "-";
         };
         partnerName = partner.nick;
         isChatStarted = true;
@@ -146,7 +147,22 @@
         hideChatStatus();
         chat(partnerName ? `Connected with ${partnerName}` : "Connected with user", "server");
         const partnerDetails = document.createElement("p");
-        partnerDetails.textContent = `Name: ${displayValue(partner.nick)} | Gender: ${displayValue(partner.gender)} | Age: ${displayValue(partner.age)} | Country: ${displayValue(partner.country)}`;
+        partnerDetails.append(`Name: ${displayValue(partner.nick)} | Gender: `);
+        const appendDetail = (value, separator) => {
+          const detail = document.createElement("span");
+          detail.textContent = detailsHidden ? "[hidden]" : displayValue(value);
+          if (detailsHidden) detail.classList.add("hiddenPartnerDetail");
+          partnerDetails.append(detail, separator);
+        };
+        appendDetail(partner.gender, " | Age: ");
+        appendDetail(partner.age, " | Country: ");
+        appendDetail(partner.country, "");
+        if (detailsHidden) {
+          const loginLink = document.createElement("a");
+          loginLink.href = "/login";
+          loginLink.textContent = "Login to view more details";
+          partnerDetails.append(" | ", loginLink);
+        }
         document.getElementById("chatBox")?.appendChild(partnerDetails);
     });
     socket.on("left", (data) => {
