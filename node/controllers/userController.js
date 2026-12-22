@@ -10,6 +10,11 @@ import {
 } from './firebaseController.js';
 import { sendActivationEmail } from '../verification/mailer.js';
 import { validateBirthday } from './profileValidation.js';
+import { connectedUsers } from '../holders/usersHolder.js';
+
+function isDeletedAccount(userData) {
+  return Boolean(userData.deletedAt);
+}
 
 // Formatuje dokument Firestore do danych zapisanych w sesji Express.
 function getSessionUser(userDoc) {
@@ -43,7 +48,10 @@ export async function loginUser(req, res) {
       return res.status(401).json({ success: false, message: 'Invalid username or password.' });
     }
 
-    const userDoc = snapshot.docs[0];
+    const userDoc = snapshot.docs.find((doc) => !isDeletedAccount(doc.data()));
+    if (!userDoc) {
+      return res.status(401).json({ success: false, message: 'Invalid username or password.' });
+    }
     const userData = userDoc.data();
 
     if (!userData.isActive) {
@@ -154,10 +162,10 @@ export async function registerUser(req, res) {
       usersRef.where('email', '==', email).get()
     ]);
 
-    if (!usernameSnapshot.empty) {
+    if (usernameSnapshot.docs.some((doc) => !isDeletedAccount(doc.data()))) {
       return res.status(409).json({ success: false, message: 'Username already exists.' });
     }
-    if (!emailSnapshot.empty) {
+    if (emailSnapshot.docs.some((doc) => !isDeletedAccount(doc.data()))) {
       return res.status(409).json({ success: false, message: 'Email already exists.' });
     }
 
@@ -248,7 +256,7 @@ export async function restoreUserFromToken(req) {
   }
 
   const userDoc = await getUsersCollection().doc(tokenData.userId).get();
-  if (!userDoc.exists || !userDoc.data().isActive) {
+  if (!userDoc.exists || !userDoc.data().isActive || isDeletedAccount(userDoc.data())) {
     return false;
   }
 
@@ -271,11 +279,12 @@ export async function resendVerificationEmail(req, res) {
 
     const usersRef = getUsersCollection();
     const snapshot = await usersRef.where('email', '==', email).get();
-    if (snapshot.empty) {
+    const userDoc = snapshot.docs.find((doc) => !isDeletedAccount(doc.data()));
+    if (!userDoc) {
       return res.status(404).json({ success: false, message: 'No unverified account found for this email.' });
     }
 
-    const userRef = snapshot.docs[0].ref;
+    const userRef = userDoc.ref;
     const verification = await usersRef.firestore.runTransaction(async (transaction) => {
       const userSnapshot = await transaction.get(userRef);
       if (!userSnapshot.exists || userSnapshot.data().isActive) {
@@ -339,11 +348,11 @@ export async function verifyUser(req, res) {
 
     const usersRef = getUsersCollection();
     const snapshot = await usersRef.where('email', '==', email).get();
-    if (snapshot.empty) {
+    const userDoc = snapshot.docs.find((doc) => !isDeletedAccount(doc.data()));
+    if (!userDoc) {
       return res.status(401).json({ success: false, message: 'User not found.' });
     }
 
-    const userDoc = snapshot.docs[0];
     const userData = userDoc.data();
 
     if (userData.isActive) {
@@ -394,7 +403,7 @@ export async function verifyUserToken(req, res) {
     const usersRef = getUsersCollection();
     const userDoc = await usersRef.doc(tokenData.userId).get();
     
-    if (!userDoc.exists) {
+    if (!userDoc.exists || !userDoc.data().isActive || isDeletedAccount(userDoc.data())) {
       return res.status(401).json({ success: false, message: 'User associated with token not found.' });
     }
     
@@ -426,7 +435,7 @@ export async function updateMain(req, res) {
     const usersRef = getUsersCollection();
     const userRef = usersRef.doc(userId);
     const userSnapshot = await userRef.get();
-    if (!userSnapshot.exists) {
+    if (!userSnapshot.exists || isDeletedAccount(userSnapshot.data())) {
       return res.status(401).json({ success: false, message: 'Couldn\'t find user.' });
     }
 
@@ -440,7 +449,7 @@ export async function updateMain(req, res) {
         return res.status(400).json({ success: false, message: 'Username must be between 3 and 20 characters long.' });
       }
       const snapshot = await usersRef.where('username', '==', newUsername).get();
-      if (snapshot.docs.some((doc) => doc.id !== userId)) {
+      if (snapshot.docs.some((doc) => doc.id !== userId && !isDeletedAccount(doc.data()))) {
         return res.status(409).json({ success: false, message: 'Username already exists.' });
       }
       await userRef.update({ username: newUsername });
@@ -457,7 +466,7 @@ export async function updateMain(req, res) {
         return res.status(400).json({ success: false, message: 'Invalid email format.' });
       }
       const snapshot = await usersRef.where('email', '==', newEmail).get();
-      if (snapshot.docs.some((doc) => doc.id !== userId)) {
+      if (snapshot.docs.some((doc) => doc.id !== userId && !isDeletedAccount(doc.data()))) {
         return res.status(409).json({ success: false, message: 'Email already exists.' });
       }
       await userRef.update({ email: newEmail });
@@ -493,6 +502,53 @@ export async function updateMain(req, res) {
     }
   } catch (err) {
     console.error('Error while updating main user info:', err);
+    return res.status(500).json({ success: false, message: 'Internal server error.' });
+  }
+}
+
+export async function deleteUserAccount(req, res) {
+  try {
+    const userId = req.session?.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'User is not authenticated.' });
+    }
+
+    const password = req.body?.password;
+    if (typeof password !== 'string' || !password) {
+      return res.status(400).json({ success: false, message: 'Password is required.' });
+    }
+
+    const userRef = getUsersCollection().doc(String(userId));
+    const userSnapshot = await userRef.get();
+    if (!userSnapshot.exists || isDeletedAccount(userSnapshot.data())) {
+      return res.status(401).json({ success: false, message: 'User account was not found.' });
+    }
+    if (!await bcrypt.compare(password, userSnapshot.data().passwordHash)) {
+      return res.status(401).json({ success: false, message: 'Password is incorrect.' });
+    }
+
+    await userRef.update({
+      deletedAt: FieldValue.serverTimestamp(),
+      isActive: false,
+      passwordHash: FieldValue.delete(),
+      verifyCode: FieldValue.delete(),
+      verifyExpiresAt: FieldValue.delete(),
+      verifyEmailSentAt: FieldValue.delete()
+    });
+
+    const tokensRef = getTokensCollection();
+    const tokenSnapshot = await tokensRef.where('userId', '==', String(userId)).get();
+    await Promise.all(tokenSnapshot.docs.map((tokenDoc) => tokenDoc.ref.delete()));
+
+    const destroySession = util.promisify(req.session.destroy.bind(req.session));
+    await destroySession();
+    res.clearCookie('connect.sid', { path: '/' });
+    res.clearCookie('userToken', { path: '/' });
+    connectedUsers.get(String(userId))?.socket.disconnect(true);
+
+    return res.status(200).json({ success: true, message: 'Account deleted successfully.' });
+  } catch (err) {
+    console.error('Error while deleting user account:', err);
     return res.status(500).json({ success: false, message: 'Internal server error.' });
   }
 }
@@ -546,7 +602,7 @@ export async function updateAbout(req, res) {
 
     const userRef = getUsersCollection().doc(userId);
     const userSnapshot = await userRef.get();
-    if (!userSnapshot.exists) {
+    if (!userSnapshot.exists || isDeletedAccount(userSnapshot.data())) {
       return res.status(401).json({ success: false, message: 'Couldn\'t find user.' });
     }
 

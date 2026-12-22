@@ -1,0 +1,9 @@
+.archived-user input:disabled,
+.archived-user select:disabled {
+  background-color: #d3d3d3;
+  color: #555;
+}
+
+.user-id-input {
+  min-width: 12em;
+}

@@ -1,6 +1,7 @@
 .panel{ 
     width: 50%;
-    height: 500px;
+    min-height: 500px;
+    height: auto;
     background-color: var(--dark-panels);
     text-align: center;
     margin: 24px auto 110px;

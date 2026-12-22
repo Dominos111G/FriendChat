@@ -21,7 +21,9 @@
         <dt>Age</dt><dd><%= user.age || 'Not provided' %></dd>
         <dt>Country</dt><dd><%= user.country || 'Not provided' %></dd>
       </dl>
-      <!-- <button id="" class="">Delete Account</button> -->
+      <% if (user.id) { %>
+        <button id="open-delete-account" type="button">Delete account</button>
+      <% } %>
       <form id="update_password">
         <label for="old_password">Old Password:</label><br>
         <input type="password" id="old_password" name="old_password" required><br>
@@ -37,7 +39,11 @@
         <input type="text" id="new_name" name="new_name" required><br>
 
         <button type="submit" id="change-name">Change Name</button>
+      </form>
     </div>
+  <% if (user.id) { %>
+    <%- include('elements/delete-account-dialog.ejs') %>
+  <% } %>
   <%- include('elements/footer.ejs') %>
   <script>
     async function changePassword() {
@@ -110,6 +116,43 @@
             document.getElementById('change-name').disabled = true;
             changeName();
         });
+
+      const deleteAccountDialog = document.getElementById('delete-account-dialog');
+      if (deleteAccountDialog) {
+          document.getElementById('open-delete-account').addEventListener('click', () => {
+              deleteAccountDialog.showModal();
+          });
+
+          document.getElementById('cancel-delete-account').addEventListener('click', () => {
+              deleteAccountDialog.close();
+          });
+
+          document.getElementById('delete-account-form').addEventListener('submit', async (event) => {
+              event.preventDefault();
+              const submitButton = document.getElementById('confirm-delete-account');
+              const message = document.getElementById('delete-account-message');
+              submitButton.disabled = true;
+              message.textContent = '';
+
+              try {
+                  const response = await fetch('/api/user/account', {
+                      method: 'DELETE',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                          password: document.getElementById('delete-account-password').value
+                      })
+                  });
+                  const result = await response.json();
+                  if (!response.ok) {
+                      throw new Error(result.message || `HTTP error! Status: ${response.status}`);
+                  }
+                  window.location.assign('/login');
+              } catch (error) {
+                  message.textContent = error.message;
+                  submitButton.disabled = false;
+              }
+          });
+      }
   </script>
 </body>
 </html>
