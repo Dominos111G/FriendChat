@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { verifyMessage } from '../verification/message.js';
 
+import { endChatRecord, saveChatMessage } from './chatController.js';
 import { connectedUsers, searchingUsers, connectedPairs } from '../holders/usersHolder.js'
 
 // Dozwolone stany i limity danych przychodzących z połączenia Socket.IO.
@@ -152,8 +154,13 @@ export function changeUserStatus(socketId, newStatus) {
       const partner = connectedUsers.get(partnerId);
       if (partner) {
         partner.status = 'Idle';
+        partner.chat = null;
       }
     }
+  }
+
+  if (currentStatus === 'Connected' && newStatus !== 'Connected') {
+    user.chat = null;
   }
 
   user.status = newStatus;
@@ -173,19 +180,47 @@ function tryToPairUsers() {
       // Connect users
       connectedPairs.set(socketIdA, socketIdB);
       connectedPairs.set(socketIdB, socketIdA);
+      const chat = {
+        roomId: randomUUID(),
+        participantIds: [socketIdA, socketIdB],
+        participants: [
+          getChatParticipant(socketIdA, userA),
+          getChatParticipant(socketIdB, userB)
+        ],
+        type: userA.mode,
+        startedAt: new Date(),
+        recordPromise: null
+      };
+      userA.chat = chat;
+      userB.chat = chat;
       changeUserStatus(socketIdA, 'Connected');
       changeUserStatus(socketIdB, 'Connected');
-      userA.socket.emit('paired', { ...getPartnerInfoForViewer(userA, userB), initiator: true });
-      userB.socket.emit('paired', { ...getPartnerInfoForViewer(userB, userA), initiator: false });
+      userA.socket.emit('paired', { ...getPartnerInfoForViewer(userA, userB), roomId: chat.roomId, initiator: true });
+      userB.socket.emit('paired', { ...getPartnerInfoForViewer(userB, userA), roomId: chat.roomId, initiator: false });
       console.log(`Paired users: ${socketIdA} and ${socketIdB}`);
       break; // Exit inner loop after pairing
     }
   }
 }
 
+// Captures participant identity and connection metadata from the server socket.
+function getChatParticipant(connectionId, user) {
+  return {
+    connectionId,
+    userId: connectionId,
+    socketId: user.socket.id,
+    ip: user.socket.handshake.address || null,
+    userAgent: user.socket.handshake.headers['user-agent'] || null
+  };
+}
+
 function leaveChat(connectionId) {
   // Rozłącza parę i powiadamia partnera o opuszczeniu pokoju.
+  const user = connectedUsers.get(connectionId);
   const partnerId = connectedPairs.get(connectionId);
+  if (user?.chat) {
+    void endChatRecord(user.chat);
+  }
   changeUserStatus(connectionId, 'Idle');
 
   if (partnerId !== undefined) {
@@ -304,7 +339,7 @@ export function registerServerSocket(io){
       changeUserStatus(connectionId, newStatus);
       console.log(`Użytkownik ${connectionId} rozpoczął wyszukiwanie rozmowy wideo`);
     });
-    socket.on('message', (data, callback) => {
+    socket.on('message', async (data, callback) => {
       const respond = typeof callback === 'function' ? callback : () => {};
       if (!data || typeof data !== 'object' || Array.isArray(data)) {
         return respond({ success: false, message: 'Invalid message data.' });
@@ -326,16 +361,40 @@ export function registerServerSocket(io){
         return respond({ success: false, message: 'You are not connected to a chat partner.' });
       }
 
-      const message = verification.message;
+      const chat = user.chat;
+      if (!chat) {
+        return respond({ success: false, message: 'Chat room is no longer available.' });
+      }
+
+      let savedMessage;
+      try {
+        savedMessage = await saveChatMessage(chat, {
+          userId: connectionId,
+          socketId: socket.id,
+          ip: socket.handshake.address || null,
+          userAgent: socket.handshake.headers['user-agent'] || null
+        }, verification.message);
+      } catch (error) {
+        console.error(`Could not save chat ${chat.roomId}:`, error);
+        return respond({ success: false, message: 'Could not save chat. Please try again.' });
+      }
+
       partner.socket.emit('message', {
-        sender: user.info?.nick || 'partner',
-        message
+        sender: 'partner',
+        message: verification.message,
+        messageId: savedMessage.messageId,
+        sequence: savedMessage.sequence
       });
 
-      // zaimplementować czyszczenie
       console.log(`Wiadomość wysłana przez ${connectionId}`);
-      return respond({ success: true, message });
+      return respond({
+        success: true,
+        message: verification.message,
+        messageId: savedMessage.messageId,
+        sequence: savedMessage.sequence
+      });
     });
+
     socket.on('leave', () => {
       leaveChat(connectionId);
       console.log(`Użytkownik ${connectionId} opuścił pokój`);

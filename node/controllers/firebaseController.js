@@ -31,6 +31,10 @@ export function getMessagesCollection() {
   return getFirestoreDb().collection('messages');
 }
 
+export function getChatsCollection() {
+  return getFirestoreDb().collection('chats');
+}
+
 export function getLoginDetailsCollection() {
   return getFirestoreDb().collection('login_details');
 }

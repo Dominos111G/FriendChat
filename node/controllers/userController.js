@@ -9,6 +9,7 @@ import {
   getReportsCollection
 } from './firebaseController.js';
 import { sendActivationEmail } from '../verification/mailer.js';
+import { validateBirthday } from './profileValidation.js';
 
 // Formatuje dokument Firestore do danych zapisanych w sesji Express.
 function getSessionUser(userDoc) {
@@ -175,7 +176,7 @@ export async function registerUser(req, res) {
       birthday: birthdayStr,
       age,
       createdAt: FieldValue.serverTimestamp(),
-      permissions: 1,
+      permissions: 0,
       lastLogin: null
     });
 
@@ -509,31 +510,14 @@ export async function updateAbout(req, res) {
     const sessionUpdates = {};
 
     if (body.birthday !== undefined) {
-      if (typeof body.birthday !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.birthday)) {
-        return res.status(400).json({ success: false, message: 'Invalid birthday format.' });
-      }
-
-      const [year, month, day] = body.birthday.split('-').map(Number);
-      const birthday = new Date(Date.UTC(year, month - 1, day));
-      if (birthday.getUTCFullYear() !== year ||
-          birthday.getUTCMonth() !== month - 1 ||
-          birthday.getUTCDate() !== day) {
-        return res.status(400).json({ success: false, message: 'Invalid birthday format.' });
-      }
-
-      const today = new Date();
-      let age = today.getUTCFullYear() - year;
-      if (today.getUTCMonth() < month - 1 ||
-          (today.getUTCMonth() === month - 1 && today.getUTCDate() < day)) {
-        age--;
-      }
-      if (age < 18 || age > 120) {
-        return res.status(400).json({ success: false, message: 'Age must be between 18 and 120.' });
+      const birthdayValidation = validateBirthday(body.birthday);
+      if (!birthdayValidation.valid) {
+        return res.status(400).json({ success: false, message: birthdayValidation.message });
       }
 
       updates.birthday = body.birthday;
       sessionUpdates.birthday = body.birthday;
-      sessionUpdates.age = age;
+      sessionUpdates.age = birthdayValidation.age;
     }
 
     if (body.gender !== undefined) {

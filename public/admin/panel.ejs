@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FriendChat - Admin</title>
+  <link rel="stylesheet" href="/css/all.css">
+  <link rel="stylesheet" href="/css/help.css">
+</head>
+<body>
+  <%- include('../elements/header.ejs') %>
+  <main class="help-page">
+    <article>
+      <h1>Administration</h1>
+      <nav aria-label="Administration">
+        <p><a href="/admin/reports">Review reports</a></p>
+        <p><a href="/admin/history">Browse chat history</a></p>
+        <p><a href="/admin/users">Manage users</a></p>
+      </nav>
+    </article>
+  </main>
+  <%- include('../elements/footer.ejs') %>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FriendChat - Reports</title>
+  <link rel="stylesheet" href="/css/all.css">
+  <link rel="stylesheet" href="/css/help.css">
+</head>
+<body>
+  <%- include('../elements/header.ejs') %>
+  <main class="help-page">
+    <article>
+      <h1>Safety reports</h1>
+      <p><a href="/admin">Administration</a></p>
+      <label for="statusFilter">Status</label>
+      <select id="statusFilter">
+        <option value="">All</option>
+        <option value="open">Open</option>
+        <option value="in_review">In review</option>
+        <option value="resolved">Resolved</option>
+        <option value="dismissed">Dismissed</option>
+      </select>
+      <p id="reportsMessage" role="status"></p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Created</th><th>Reporter</th><th>Target</th><th>Type / custom type</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="reportsRows"></tbody>
+        </table>
+      </div>
+      <button id="previousPage" type="button">Previous</button>
+      <span id="pageInfo"></span>
+      <button id="nextPage" type="button">Next</button>
+    </article>
+  </main>
+  <%- include('../elements/footer.ejs') %>
+  <script>
+    const reportLimit = 50;
+    let reportOffset = 0;
+
+    // Formats Firestore timestamps and ordinary date values for the table.
+    function showDate(value) {
+      const date = value?.seconds ? new Date(value.seconds * 1000) : new Date(value);
+      return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString();
+    }
+
+    // Loads a page of reports and renders values as text, never as HTML.
+    async function loadReports() {
+      const status = document.getElementById("statusFilter").value;
+      const params = new URLSearchParams({ limit: reportLimit, offset: reportOffset });
+      if (status) params.set("status", status);
+      const response = await fetch(`/api/admin/reports?${params}`);
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not load reports.");
+
+      const rows = document.getElementById("reportsRows");
+      rows.replaceChildren();
+      for (const report of result.data) {
+        const row = document.createElement("tr");
+        const values = [
+          showDate(report.createdAt),
+          report.reporterUserId || "-",
+          report.targetUserId || "-",
+          `${report.type || "-"}${report.customType ? `: ${report.customType}` : ""}`,
+          report.status || "open"
+        ];
+        for (const value of values) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+
+        const actions = document.createElement("td");
+        const detailsButton = document.createElement("button");
+        detailsButton.textContent = "Details";
+        detailsButton.addEventListener("click", () => showReportDetails(report.id).catch(showError));
+        actions.appendChild(detailsButton);
+
+        const statusSelect = document.createElement("select");
+        for (const statusValue of ["open", "in_review", "resolved", "dismissed"]) {
+          const option = document.createElement("option");
+          option.value = statusValue;
+          option.textContent = statusValue;
+          option.selected = report.status === statusValue;
+          statusSelect.appendChild(option);
+        }
+        actions.appendChild(statusSelect);
+        const updateButton = document.createElement("button");
+        updateButton.textContent = "Save status";
+        updateButton.addEventListener("click", () =>
+          updateReportStatus(report.id, statusSelect.value).catch(showError)
+        );
+        actions.appendChild(updateButton);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteReport(report.id).catch(showError));
+        actions.appendChild(deleteButton);
+        row.appendChild(actions);
+        rows.appendChild(row);
+      }
+
+      document.getElementById("pageInfo").textContent =
+        `${result.pagination.total} report(s), offset ${reportOffset}`;
+      document.getElementById("previousPage").disabled = reportOffset === 0;
+      document.getElementById("nextPage").disabled =
+        reportOffset + reportLimit >= result.pagination.total;
+    }
+
+    // Shows a single report's full stored evidence in a text-only dialog.
+    async function showReportDetails(reportId) {
+      const response = await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}`);
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not load report.");
+      const dialog = document.createElement("dialog");
+      const content = document.createElement("pre");
+      content.textContent = JSON.stringify(result.data, null, 2);
+      const close = document.createElement("button");
+      close.textContent = "Close";
+      close.addEventListener("click", () => dialog.close());
+      dialog.append(content, close);
+      document.body.appendChild(dialog);
+      dialog.addEventListener("close", () => dialog.remove(), { once: true });
+      dialog.showModal();
+    }
+
+    // Saves a moderator's selected report status.
+    async function updateReportStatus(reportId, status) {
+      const response = await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not update status.");
+      await loadReports();
+    }
+
+    // Deletes a report after explicit confirmation.
+    async function deleteReport(reportId) {
+      if (!window.confirm("Delete this report permanently?")) return;
+      const response = await fetch(`/api/admin/reports/${encodeURIComponent(reportId)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not delete report.");
+      await loadReports();
+    }
+
+    // Displays administrative API errors without hiding them.
+    function showError(error) {
+      document.getElementById("reportsMessage").textContent = error.message;
+    }
+
+    document.getElementById("statusFilter").addEventListener("change", () => {
+      reportOffset = 0;
+      loadReports().catch(showError);
+    });
+    document.getElementById("previousPage").addEventListener("click", () => {
+      reportOffset = Math.max(0, reportOffset - reportLimit);
+      loadReports().catch(showError);
+    });
+    document.getElementById("nextPage").addEventListener("click", () => {
+      reportOffset += reportLimit;
+      loadReports().catch(showError);
+    });
+    loadReports().catch(showError);
+  </script>
+</body>
+</html>

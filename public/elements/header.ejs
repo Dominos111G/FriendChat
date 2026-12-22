@@ -8,6 +8,9 @@
         <button onclick="window.location.href='/#'">HOME</button>
         <% if(user.username) { %>
             <button onclick="window.location.href='/account'">ACCOUNT</button>
+            <% if(user.permissions >= 1) { %>
+                <button onclick="window.location.href='/admin'">ADMIN</button>
+            <% } %>
             <form action="/logout" method="post">
                 <button type="submit">LOGOUT</button>
             </form>
