@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FriendChat - Chat history</title>
+  <link rel="stylesheet" href="/css/all.css">
+  <link rel="stylesheet" href="/css/help.css">
+</head>
+<body>
+  <%- include('../elements/header.ejs') %>
+  <main class="help-page">
+    <article>
+      <h1>Chat history</h1>
+      <p><a href="/admin">Administration</a></p>
+      <p id="historyMessage" role="status"></p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Started</th><th>Room</th><th>Type</th><th>State</th><th>Participants</th><th>Actions</th></tr></thead>
+          <tbody id="chatRows"></tbody>
+        </table>
+      </div>
+      <button id="previousPage" type="button">Previous</button>
+      <span id="pageInfo"></span>
+      <button id="nextPage" type="button">Next</button>
+      <section id="messagesSection" hidden>
+        <h2>Messages</h2>
+        <p id="messagesTitle"></p>
+        <pre id="messagesContent"></pre>
+      </section>
+    </article>
+  </main>
+  <%- include('../elements/footer.ejs') %>
+  <script>
+    const chatLimit = 50;
+    let chatOffset = 0;
+
+    // Converts a Firestore timestamp or date string to readable local time.
+    function formatDate(value) {
+      const date = value?.seconds ? new Date(value.seconds * 1000) : new Date(value);
+      return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString();
+    }
+
+    // Loads the current page of rooms and renders only text content.
+    async function loadChats() {
+      const response = await fetch(`/api/admin/chats?limit=${chatLimit}&offset=${chatOffset}`);
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not load chats.");
+      const rows = document.getElementById("chatRows");
+      rows.replaceChildren();
+
+      for (const chat of result.data) {
+        const row = document.createElement("tr");
+        const values = [
+          formatDate(chat.startedAt),
+          chat.roomId || chat.id,
+          chat.type || "-",
+          chat.state || "-",
+          (chat.participants || []).map((participant) => participant.userId).join(", ")
+        ];
+        for (const value of values) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+
+        const actions = document.createElement("td");
+        const messagesButton = document.createElement("button");
+        messagesButton.textContent = "Messages";
+        messagesButton.addEventListener("click", () => loadMessages(chat.roomId).catch(showError));
+        actions.appendChild(messagesButton);
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete room";
+        deleteButton.addEventListener("click", () => deleteChat(chat.roomId).catch(showError));
+        actions.appendChild(deleteButton);
+        row.appendChild(actions);
+        rows.appendChild(row);
+      }
+
+      document.getElementById("pageInfo").textContent =
+        `${result.pagination.total} room(s), offset ${chatOffset}`;
+      document.getElementById("previousPage").disabled = chatOffset === 0;
+      document.getElementById("nextPage").disabled =
+        chatOffset + chatLimit >= result.pagination.total;
+    }
+
+    // Loads one room's messages in the stored sequence order.
+    async function loadMessages(roomId) {
+      const response = await fetch(
+        `/api/admin/chats/${encodeURIComponent(roomId)}/messages?limit=100&offset=0`
+      );
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not load messages.");
+      const section = document.getElementById("messagesSection");
+      document.getElementById("messagesTitle").textContent = roomId;
+      document.getElementById("messagesContent").textContent =
+        result.data.map((message) =>
+          `#${message.sequence} ${message.senderUserId} (${formatDate(message.sentAt)}): ${message.content}`
+        ).join("\n");
+      section.hidden = false;
+    }
+
+    // Deletes a chat and its nested messages after confirmation.
+    async function deleteChat(roomId) {
+      if (!window.confirm("Delete this chat and all its messages permanently?")) return;
+      const response = await fetch(`/api/admin/chats/${encodeURIComponent(roomId)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not delete chat.");
+      await loadChats();
+    }
+
+    // Displays administrative API errors.
+    function showError(error) {
+      document.getElementById("historyMessage").textContent = error.message;
+    }
+
+    document.getElementById("previousPage").addEventListener("click", () => {
+      chatOffset = Math.max(0, chatOffset - chatLimit);
+      loadChats().catch(showError);
+    });
+    document.getElementById("nextPage").addEventListener("click", () => {
+      chatOffset += chatLimit;
+      loadChats().catch(showError);
+    });
+    loadChats().catch(showError);
+  </script>
+</body>
+</html>

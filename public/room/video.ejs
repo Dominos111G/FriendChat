@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  
   <link rel="stylesheet" href="/css/all.css">
   <link rel="stylesheet" href="/css/video.css">
+  <link rel="stylesheet" href="/css/report.css">
   <title>FriendChat - Video Chat</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <!-- ADSENSE -->
@@ -13,21 +14,29 @@
 <body>
   <%- include('../elements/header.ejs') %>
   <main>
-    <div class="videos">
-      <div class="video">
-        <h3>Your Video</h3>
-        <video id="localVideo" autoplay muted playsinline></video>
-      </div>
-      <div class="video">
-        <h3>Guest Video</h3>
-        <video id="remoteVideo" autoplay muted playsinline></video>
-        <!-- <video id="remoteVideo" autoplay controls playsinline></video> -->
+    <div class="report-panel">
+      <div class="videos">
+        <div class="video">
+          <h3>Your Video</h3>
+          <video id="localVideo" autoplay muted playsinline></video>
+        </div>
+        <div class="video">
+          <h3>Guest Video</h3>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
       </div>
     </div>
     <p id="videoStatus" role="status" aria-live="polite">Start a chat to connect with someone.</p>
     <button id="StartButton" type="button">New Chat</button>
     <button id="MicrophoneButton" type="button" disabled>Mute microphone</button>
-    <button id="CameraButton" type="button" disabled>Turn camera off</button>
+    <button id="CameraButton" type="button" disabled>Turn camera off
+
+    </button><button id="ReportButton" type="button" aria-label="Report partner" title="Report partner" disabled>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
+        <path d="M5,21V4h9l0.4,2H20V16H13l-0.4-2H7v7H5Zm7.5-11Zm2.15,4H18V8H12.75l-0.4-2H7v6h7.25l0.4,2Z"/>
+      </svg>
+    </button>
+    <%- include('../elements/report-dialog.ejs') %>
   </main>
   <script>
     let preventExit = false;

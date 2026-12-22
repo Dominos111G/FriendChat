@@ -15,9 +15,29 @@ FRIEND CHAT to platforma internetowa do znajdowania przyjaciół i partnerów do
 ### KOMUNIKACJA
 1. Wysłanie wiadomości do serwera
 2. Weryfikacja wiadomości
-3. Zapis do bazy danych (jeszcze niezaimplementowany)
+3. Transakcyjny zapis wiadomości w podkolekcji pokoju z numerem kolejności
 4. Przesłanie do użytkownika/-ów
 5. Wyświetlenie otrzymanej treści w interfejsie
+
+Zapisane pokoje, wiadomości i dane połączenia są dostępne moderatorom w panelu
+administracyjnym. Zgłoszenie można wysłać podczas aktywnego czatu; zawiera ono
+cel ustalony przez serwer, a przy zgłoszeniu wiadomości także jej zapisaną treść.
+Wymagane indeksy zapytań Firestore znajdują się w `firestore.indexes.json` i
+muszą być wdrożone do projektu Firebase.
+Zamknięte pokoje są usuwane po 12 miesiącach od zakończenia, a zamknięte
+zgłoszenia po 12 miesiącach od zamknięcia. Otwarte zgłoszenia pozostają do czasu
+rozpatrzenia. Okresy te są założeniem operacyjnym i wymagają weryfikacji pod
+względem konkretnych danych i wymogów prawnych.
+
+### POZIOMY UPRAWNIEŃ
+- `0` — konto użytkownika bez dostępu do panelu i administracyjnych API.
+- `1` — moderator; dostęp do czatów, wiadomości, zgłoszeń i kont poziomu `0`.
+- `2` — administrator; może zarządzać kontami wszystkich poziomów i zmieniać
+  poziomy uprawnień.
+W środowisku produkcyjnym wymagany jest własny, tajny `SESSION_SECRET`.
+Przed wdrożeniem sprawdź istniejące wartości `permissions`: starsza rejestracja
+ustawiała `1` każdemu nowemu kontu, a aplikacja nie zmienia automatycznie
+istniejących rekordów.
 
 ### ROZMOWA WIDEO
 1. Po kliknięciu „New Chat” przeglądarka prosi o dostęp do kamery i mikrofonu.

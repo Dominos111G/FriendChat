@@ -1,0 +1,18 @@
+<dialog id="reportDialog">
+  <form id="reportForm">
+    <h2>Report chat behavior</h2>
+    <label for="reportType">Type</label>
+    <select id="reportType" name="reportType" required>
+      <option value="" selected>Loading categories...</option>
+    </select>
+    <div id="customTypeField" hidden>
+      <label for="customType">Custom type</label>
+      <input id="customType" name="customType" maxlength="100">
+    </div>
+    <label for="reportComment">Comment (optional)</label>
+    <textarea id="reportComment" name="reportComment" maxlength="2000"></textarea>
+    <p id="reportMessage" role="status"></p>
+    <button type="submit" disabled>Submit report</button>
+    <button id="cancelReport" type="button">Cancel</button>
+  </form>
+</dialog>
