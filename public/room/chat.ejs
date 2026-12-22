@@ -38,6 +38,7 @@
     moment.locale(navigator.language || "en");
     document.documentElement.lang = moment.locale();
     let partnerName = null;
+    let partnerLoggedIn = false;
     function chat(message, type){
       const chatBox = document.getElementById("chatBox");
       if(chatBox){
@@ -67,7 +68,7 @@
             messageElement.style.color = "grey";
             break;
           case "partner":
-            if (partnerName) {
+            if (partnerLoggedIn) {
               usernameElement.style.color = "cyan";
               break;
             }
@@ -127,6 +128,7 @@
 
     socket.on("disconnect", () => {
         partnerName = null;
+        partnerLoggedIn = false;
         isChatStarted = false;
         reportControls.setRoomId(null);
         if (startBtn) startBtn.textContent = "New Chat";
@@ -156,6 +158,7 @@
           return text && text !== "-" ? text : "-";
         };
         partnerName = partner.nick;
+        partnerLoggedIn = partner.userid != null;
         isChatStarted = true;
         reportControls.setRoomId(data.roomId, socket.id, socket.connectionId);
         if (startBtn) startBtn.textContent = "Leave Chat";
@@ -226,6 +229,7 @@
           startBtn.textContent = "New Chat";
           isChatStarted = false;
           partnerName = null;
+          partnerLoggedIn = false;
           reportControls.setRoomId(null);
           showIdleStatus();
           return;
