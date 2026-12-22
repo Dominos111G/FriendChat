@@ -5,12 +5,34 @@
   margin-bottom: 20px;
 }
 .video {
-  width: 49%;
+  width: 40%;
   height: auto;
   border-radius: 4px;
   margin-bottom: 10px;
+  text-align: center;
 }
 video {
-  width: 100%;
-  height: auto;
+  width: 80%;
+  height: 100%;
+}
+#localVideo {
+  color: var(--dark-color);
+  background-color: var(--dark-panels);
+  margin-left: 10px;
+}
+#remoteVideo {
+  color: var(--dark-color);
+  background-color: var(--dark-panels);
+  margin-right: 10px;
+}
+button {
+    background-color: var(--dark-buttons);
+    color: white;
+    padding: 5px;
+    margin: 5px;
+    border-radius: 5px;
+    border: 1px solid black;
+}
+button:hover{
+    background-color: var(--dark-hover);
 }

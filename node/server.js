@@ -6,6 +6,7 @@ import cors from 'cors';
 import path from 'path';
 import { randomBytes } from 'node:crypto';
 import { Server } from 'socket.io';
+import {connectedUsers} from './holders/usersHolder.js';
 
 // Główny serwer HTTP: trasy stron i REST API łączy z logiką kontrolerów.
 import { registerServerSocket } from './controllers/socketController.js';
@@ -73,24 +74,26 @@ app.get('/', async (req, res) => {
     if (!req.session.user?.id) {
       await restoreUserFromToken(req);
     }
-    return res.render('index', getSession(req));
+    return res.render('index', { ...getSession(req), connectedUsers: connectedUsers.size });
   } catch (err) {
     console.error('Error while restoring user session:', err);
     return res.status(500).send('Internal server error.');
   }
 });
-app.get('/login', (req, res) => { res.render('login', getSession(req)); });
-app.get('/account', (req, res) => { res.render('account', getSession(req)); });
-app.get('/verify-account', (req, res) => { res.render('verify-account', getSession(req)); });
-app.get('/room/chat', (req, res) => { res.render('room/chat', getSession(req)); });
-app.get('/room/video', (req, res) => { res.render('room/video', getSession(req)); });
-app.get('/tou', (req, res) => { res.render('help/terms-of-use', getSession(req)); });
-app.get('/privacy-policy', (req, res) => { res.render('help/privacy-policy', getSession(req)); });
-app.get('/cookie-policy', (req, res) => { res.render('help/cookie-policy', getSession(req)); });
-app.get('/safety-and-health', (req, res) => { res.render('help/safety-and-health', getSession(req)); });
-app.get('/about', (req, res) => { res.render('help/about', getSession(req)); });
-app.get('/contact', (req, res) => { res.render('help/contact', getSession(req)); });
-app.get('/help', (req, res) => { res.render('help/help', getSession(req)); });
+app.get('/login', (req, res) => { res.render('login', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/account', (req, res) => { res.render('account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/verify-account', (req, res) => { res.render('verify-account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/room/chat', (req, res) => { res.render('room/chat', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/room/video', (req, res) => { res.render('room/video', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+
+app.get('/tou', (req, res) => { res.render('help/terms-of-use', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/privacy-policy', (req, res) => { res.render('help/privacy-policy', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/cookie-policy', (req, res) => { res.render('help/cookie-policy', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/safety-and-health', (req, res) => { res.render('help/safety-and-health', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/about', (req, res) => { res.render('help/about', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/contact', (req, res) => { res.render('help/contact', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/help', (req, res) => { res.render('help/help', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+// -----------------------------------------------------------------------------------------------------------------------------
 app.get('/admin', (req, res) => res.render('admin/panel', getSession(req)));
 app.get('/admin/reports', (req, res) => res.render('admin/reports', getSession(req)));
 app.get('/admin/history', (req, res) => res.render('admin/history', getSession(req)));
