@@ -17,7 +17,7 @@
     <p id="chatStatus">Click "New Chat" to start searching.</p>
     <div id="buttons">
       <button id="StartButton">New Chat</button>
-      <textarea name="messageBox" id="MessageBox" placeholder="Type your message here..."></textarea>
+      <textarea name="messageBox" id="MessageBox" placeholder="Type your message here... (max 200 characters)" maxlength="200"></textarea>
       <button id="SendMessageButton">Send</button>
     </div>
   </main>
@@ -134,7 +134,10 @@
         chat("Connected with user", "server");
     });
     socket.on("paired", (data) => {
+        chatBox.innerHTML = "";
         playSound("join");
+        sendBtn.disabled = false;
+        messageBox.disabled = false;
         const partner = data?.partner && typeof data.partner === "object" ? data.partner : {};
         const detailsHidden = data?.detailsHidden === true;
         const displayValue = (value) => {
@@ -166,6 +169,9 @@
         document.getElementById("chatBox")?.appendChild(partnerDetails);
     });
     socket.on("left", (data) => {
+        playSound("leave");
+        sendBtn.disabled = true;
+        messageBox.disabled = true;
         partnerName = null;
         isChatStarted = false;
         if (startBtn) startBtn.textContent = "New Chat";
@@ -177,7 +183,6 @@
         console.log("Started chat successfully");
     }
     function send(message) {
-        playSound("message");
         socket.timeout(5000).emit("message", { message }, (error, response) => {
           if (error) {
             chat("Message not sent: the server did not respond. Please try again.", "server");
@@ -194,8 +199,12 @@
         });
     }
     function leave() {
+        playSound("leave");
+        sendBtn.disabled = true;
+        messageBox.disabled = true;
         socket.emit("leave");
         console.log("Left the chat successfully");
+        chat("You left the chat", "server");
     }
  
     if (sendBtn && messageBox) {
@@ -230,6 +239,21 @@
             event.returnValue = "";
         }
     });
+    messageBox.addEventListener("keydown", (e) => {    
+      if (e.key === "Enter" && !e.shiftKey){
+        e.preventDefault();
+        sendBtn.click();
+      }
+      if (e.key === "Enter" && e.shiftKey){
+        e.preventDefault();
+      }
+      });
+
+    if(!isChatStarted){
+      chat("Server connection lost. Reconnect and start a new chat.", "server");
+      sendBtn.disabled = true;
+      messageBox.disabled = true;
+    }
   </script>
   <script src="/js/sounds.js"></script>
   <%- include('../elements/footer.ejs') %>

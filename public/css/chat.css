@@ -75,3 +75,15 @@ textarea{
   filter: blur(4px);
   user-select: none;
 }
+::-webkit-scrollbar-track {
+  background-color: rgba(0, 0, 0, 0);
+  border-radius: 10px;
+}
+::-webkit-scrollbar {
+  background-color: rgba(136, 124, 124, 0.39);
+  border-radius: 10px;
+}
+#SendMessageButton:disabled {
+  background-color: rgb(73, 70, 70);
+  cursor: not-allowed;
+}
