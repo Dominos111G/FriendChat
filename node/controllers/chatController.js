@@ -108,11 +108,20 @@ export async function endChatRecord(chat) {
 }
 
 // Returns a paginated, newest-first list of recorded rooms.
+const allowVideo = false;
 export async function getChatList(req, res) {
   try {
     const { limit, offset } = getPagination(req.query);
     const chatsRef = getChatsCollection();
-    const query = chatsRef.orderBy('startedAt', 'desc');
+    let query;
+    if (allowVideo) {
+      query = chatsRef.orderBy('startedAt', 'desc');
+    } else {
+      query = chatsRef
+        .where('type', '!=', 'video')
+        .orderBy('type')
+        .orderBy('startedAt', 'desc');
+    }
     const [snapshot, countSnapshot] = await Promise.all([
       query.offset(offset).limit(limit).get(),
       query.count().get()

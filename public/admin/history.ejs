@@ -67,7 +67,11 @@
         const actions = document.createElement("td");
         const messagesButton = document.createElement("button");
         messagesButton.textContent = "Messages";
-        messagesButton.addEventListener("click", () => loadMessages(chat.roomId).catch(showError));
+        if (chat.type !== "video") {
+          messagesButton.addEventListener("click", () => loadMessages(chat.roomId).catch(showError));
+        } else {
+          messagesButton.disabled = true;
+        }
         actions.appendChild(messagesButton);
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete room";
