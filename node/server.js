@@ -4,19 +4,22 @@ import express from 'express';
 import session from 'express-session';
 import cors from 'cors';
 import path from 'path';
+import { randomBytes } from 'node:crypto';
 import { Server } from 'socket.io';
 import {connectedUsers} from './holders/usersHolder.js';
 
 // Główny serwer HTTP: trasy stron i REST API łączy z logiką kontrolerów.
 import { registerServerSocket } from './controllers/socketController.js';
 
-import { 
-  getUsersCollection, getMessagesCollection, 
-  getLoginDetailsCollection, getTokensCollection,
-  getReportsCollection
-} from './controllers/firebaseController.js';
 import { loginUser, registerUser, userLogout, restoreUserFromToken, verifyUser, resendVerificationEmail, verifyUserToken, updateMain, updateAbout } from './controllers/userController.js';
-import { getReportHelper, createReport, getReport, removeReport } from './controllers/reportController.js';
+import {
+  getReportHelper, createReport, getReportList, getReport,
+  updateReportStatus, removeReport
+} from './controllers/reportController.js';
+import {
+  getChatList, getChatMessages, getMessageList, removeChat, cleanupExpiredRecords
+} from './controllers/chatController.js';
+import { getAdminUsers, requireModerator, updateAdminUser } from './controllers/adminController.js';
 
 import { fileURLToPath } from 'url';
 
@@ -29,9 +32,13 @@ app.set('views', publicDir);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET must be configured in production.');
+}
+
 // Jedna sesja Express jest współdzielona przez HTTP i połączenia Socket.IO.
 const sessionMiddleware = session({
-  secret: process.env.SESSION_SECRET || 'not!a&secret',
+  secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
   resave: false,            // Nie zapisuj sesji ponownie, jeśli nic się w niej nie zmieniło
   saveUninitialized: false, // Nie twórz sesji dla niezalogowanych użytkowników (oszczędność miejsca)
   cookie: { 
@@ -59,7 +66,8 @@ function getSession(req) {
   return { user: { ...DEFAULT_SESSION.user, ...req.session.user } };
 }
 
-app.use(express.static(publicDir));
+// Protects admin pages and templates from unauthenticated requests.
+app.use('/admin', requireModerator);
 app.get('/', async (req, res) => {
   try {
     // Próbuje przywrócić zalogowanego użytkownika z tokena zapamiętania.
@@ -77,6 +85,7 @@ app.get('/account', (req, res) => { res.render('account', { ...getSession(req), 
 app.get('/verify-account', (req, res) => { res.render('verify-account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/room/chat', (req, res) => { res.render('room/chat', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/room/video', (req, res) => { res.render('room/video', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+
 app.get('/tou', (req, res) => { res.render('help/terms-of-use', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/privacy-policy', (req, res) => { res.render('help/privacy-policy', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/cookie-policy', (req, res) => { res.render('help/cookie-policy', { ...getSession(req), connectedUsers: connectedUsers.size }); });
@@ -84,6 +93,12 @@ app.get('/safety-and-health', (req, res) => { res.render('help/safety-and-health
 app.get('/about', (req, res) => { res.render('help/about', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/contact', (req, res) => { res.render('help/contact', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/help', (req, res) => { res.render('help/help', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+// -----------------------------------------------------------------------------------------------------------------------------
+app.get('/admin', (req, res) => res.render('admin/panel', getSession(req)));
+app.get('/admin/reports', (req, res) => res.render('admin/reports', getSession(req)));
+app.get('/admin/history', (req, res) => res.render('admin/history', getSession(req)));
+app.get('/admin/users', (req, res) => res.render('admin/users', getSession(req)));
+app.use(express.static(publicDir));
 // REST API kont użytkowników: rejestracja, logowanie i aktualizacja profilu.
 app.post('/logout', userLogout);
 app.post('/api/user/verifyToken', verifyUserToken);
@@ -93,11 +108,21 @@ app.post('/api/user/verify', verifyUser);
 app.post('/api/user/verify/resend', resendVerificationEmail);
 app.post('/api/user/update/main', updateMain); // username, email, password
 app.post('/api/user/update/about', updateAbout);
-// REST API raportów: listy kategorii, zgłoszenia i ich usuwanie.
+// REST API kont użytkowników i reportowania.
 app.get('/api/report/helper', getReportHelper);
 app.post('/api/report/create', createReport);
-app.post('/api/report/get', getReport);
-app.post('/api/report/remove', removeReport);
+
+// Administrative APIs are protected and re-check permissions against Firestore.
+app.get('/api/admin/chats', requireModerator, getChatList);
+app.get('/api/admin/chats/:roomId/messages', requireModerator, getChatMessages);
+app.get('/api/admin/messages', requireModerator, getMessageList);
+app.delete('/api/admin/chats/:roomId', requireModerator, removeChat);
+app.get('/api/admin/reports', requireModerator, getReportList);
+app.get('/api/admin/reports/:reportId', requireModerator, getReport);
+app.patch('/api/admin/reports/:reportId/status', requireModerator, updateReportStatus);
+app.delete('/api/admin/reports/:reportId', requireModerator, removeReport);
+app.get('/api/admin/users', requireModerator, getAdminUsers);
+app.patch('/api/admin/users/:userId', requireModerator, updateAdminUser);
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -111,5 +136,11 @@ const IP =  process.env.IP || '0.0.0.0';
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, IP, () => {
   console.log(`Server listening on port ${PORT} (bind address: ${IP})`);
+  const runCleanup = () => cleanupExpiredRecords().catch((error) => {
+    console.error('Error cleaning expired chat and report records:', error);
+  });
+  void runCleanup();
+  const cleanupTimer = setInterval(runCleanup, 24 * 60 * 60 * 1000);
+  cleanupTimer.unref();
   socketServerLoop();
 });

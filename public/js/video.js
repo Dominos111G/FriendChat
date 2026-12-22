@@ -1,6 +1,8 @@
 import { initSocket } from "/js/socket.js";
+import { initReportControls } from "/js/report.js";
 
 const socket = initSocket();
+const reportControls = initReportControls();
 const localVideo = document.getElementById("localVideo");
 const remoteVideo = document.getElementById("remoteVideo");
 const statusMessage = document.getElementById("videoStatus");
@@ -65,6 +67,7 @@ function endChat(notifyServer = true) {
   }
   isSearching = false;
   isPaired = false;
+  reportControls.setRoomId(null);
   stopMedia();
   updateStartButton();
 }
@@ -231,6 +234,7 @@ cameraButton.addEventListener("click", () => {
 socket.on("paired", async data => {
   isSearching = false;
   isPaired = true;
+  reportControls.setRoomId(data?.roomId, socket.id, socket.connectionId);
   updateStartButton();
   setStatus(data?.partner?.nick
     ? `Connected with ${data.partner.nick}. Starting video...`

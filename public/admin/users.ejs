@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FriendChat - Users</title>
+  <link rel="stylesheet" href="/css/all.css">
+  <link rel="stylesheet" href="/css/help.css">
+</head>
+<body>
+  <%- include('../elements/header.ejs') %>
+  <main class="help-page">
+    <article>
+      <h1>Users</h1>
+      <p><a href="/admin">Administration</a></p>
+      <p id="usersMessage" role="status"></p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Username</th><th>Email</th><th>Access level</th><th>Save</th></tr></thead>
+          <tbody id="usersRows"></tbody>
+        </table>
+      </div>
+      <button id="previousPage" type="button">Previous</button>
+      <span id="pageInfo"></span>
+      <button id="nextPage" type="button">Next</button>
+    </article>
+  </main>
+  <%- include('../elements/footer.ejs') %>
+  <script>
+    const userLimit = 50;
+    const canChangePermissions = <%- JSON.stringify(user.permissions === 2) %>;
+    let userOffset = 0;
+
+    // Loads a page of accounts without rendering untrusted values as markup.
+    async function loadUsers() {
+      const response = await fetch(`/api/admin/users?limit=${userLimit}&offset=${userOffset}`);
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not load users.");
+      const rows = document.getElementById("usersRows");
+      rows.replaceChildren();
+
+      for (const account of result.data) {
+        const row = document.createElement("tr");
+        const usernameCell = document.createElement("td");
+        const username = document.createElement("input");
+        username.value = account.username || "";
+        username.maxLength = 20;
+        usernameCell.appendChild(username);
+        row.appendChild(usernameCell);
+
+        const emailCell = document.createElement("td");
+        const email = document.createElement("input");
+        email.type = "email";
+        email.value = account.email || "";
+        emailCell.appendChild(email);
+        row.appendChild(emailCell);
+
+        const permissionCell = document.createElement("td");
+        const permissions = document.createElement("select");
+        for (const level of [0, 1, 2]) {
+          const option = document.createElement("option");
+          option.value = level;
+          option.textContent = `${level}${level === 0 ? " - user" : level === 1 ? " - moderator" : " - administrator"}`;
+          option.selected = account.permissions === level;
+          permissions.appendChild(option);
+        }
+        permissions.disabled = !canChangePermissions;
+        permissionCell.appendChild(permissions);
+        row.appendChild(permissionCell);
+
+        const saveCell = document.createElement("td");
+        const save = document.createElement("button");
+        save.textContent = "Save";
+        save.addEventListener("click", () =>
+          saveUser(account.id, username.value, email.value, Number(permissions.value)).catch(showError)
+        );
+        saveCell.appendChild(save);
+        row.appendChild(saveCell);
+        rows.appendChild(row);
+      }
+
+      document.getElementById("pageInfo").textContent =
+        `${result.pagination.total} user(s), offset ${userOffset}`;
+      document.getElementById("previousPage").disabled = userOffset === 0;
+      document.getElementById("nextPage").disabled =
+        userOffset + userLimit >= result.pagination.total;
+    }
+
+    // Saves profile fields and includes permissions only for a level-2 administrator.
+    async function saveUser(userId, username, email, permissions) {
+      const payload = { username, email };
+      if (canChangePermissions) payload.permissions = permissions;
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not update user.");
+      document.getElementById("usersMessage").textContent = result.message;
+      await loadUsers();
+    }
+
+    // Displays administrative API errors.
+    function showError(error) {
+      document.getElementById("usersMessage").textContent = error.message;
+    }
+
+    document.getElementById("previousPage").addEventListener("click", () => {
+      userOffset = Math.max(0, userOffset - userLimit);
+      loadUsers().catch(showError);
+    });
+    document.getElementById("nextPage").addEventListener("click", () => {
+      userOffset += userLimit;
+      loadUsers().catch(showError);
+    });
+    loadUsers().catch(showError);
+  </script>
+</body>
+</html>

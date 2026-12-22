@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  
   <link rel="stylesheet" href="/css/all.css">
   <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/report.css">
   <title>FriendChat - Text Chat</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <!-- ADSENSE -->
@@ -13,13 +14,23 @@
 <body>
   <%- include('../elements/header.ejs') %>
   <main>
-    <div id="chatBox"></div><br>
+    <div class="chat-panel">
+      <div id="chatBox"></div>
+      <div class="chat-toolbar">
+        <button id="ReportButton" type="button" aria-label="Report partner" title="Report partner" disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
+            <path d="M5,21V4h9l0.4,2H20V16H13l-0.4-2H7v7H5Zm7.5-11Zm2.15,4H18V8H12.75l-0.4-2H7v6h7.25l0.4,2Z"/>
+          </svg>
+        </button>
+      </div>
+    </div><br>
     <p id="chatStatus">Click "New Chat" to start searching.</p>
     <div id="buttons">
       <button id="StartButton">New Chat</button>
       <textarea name="messageBox" id="MessageBox" placeholder="Type your message here... (max 200 characters)" maxlength="200"></textarea>
       <button id="SendMessageButton">Send</button>
     </div>
+    <%- include('../elements/report-dialog.ejs') %>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/moment@2.31.0/min/moment-with-locales.min.js"></script>
@@ -71,8 +82,10 @@
   <script src="/socket.io/socket.io.js"></script>
   <script type="module">
     import { initSocket } from "/js/socket.js";
+    import { initReportControls } from "/js/report.js";
 
     const socket = initSocket();
+    const reportControls = initReportControls();
     const startBtn = document.getElementById("StartButton");
     const messageBox = document.getElementById("MessageBox");
     const sendBtn = document.getElementById("SendMessageButton");
@@ -115,6 +128,7 @@
     socket.on("disconnect", () => {
         partnerName = null;
         isChatStarted = false;
+        reportControls.setRoomId(null);
         if (startBtn) startBtn.textContent = "New Chat";
         showIdleStatus();
         chat("Server connection lost. Reconnect and start a new chat.", "server");
@@ -146,6 +160,7 @@
         };
         partnerName = partner.nick;
         isChatStarted = true;
+        reportControls.setRoomId(data.roomId, socket.id, socket.connectionId);
         if (startBtn) startBtn.textContent = "Leave Chat";
         hideChatStatus();
         chat(partnerName ? `Connected with ${partnerName}` : "Connected with user", "server");
@@ -174,6 +189,7 @@
         messageBox.disabled = true;
         partnerName = null;
         isChatStarted = false;
+        reportControls.setRoomId(null);
         if (startBtn) startBtn.textContent = "New Chat";
         showIdleStatus();
         chat("User left the chat", "server");
@@ -206,7 +222,7 @@
         console.log("Left the chat successfully");
         chat("You left the chat", "server");
     }
- 
+
     if (sendBtn && messageBox) {
       sendBtn.addEventListener("click", (e) => {
         send(messageBox.value);
@@ -219,6 +235,7 @@
           startBtn.textContent = "New Chat";
           isChatStarted = false;
           partnerName = null;
+          reportControls.setRoomId(null);
           showIdleStatus();
           return;
         }
