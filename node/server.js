@@ -11,7 +11,7 @@ import {connectedUsers} from './holders/usersHolder.js';
 // Główny serwer HTTP: trasy stron i REST API łączy z logiką kontrolerów.
 import { registerServerSocket } from './controllers/socketController.js';
 
-import { loginUser, registerUser, userLogout, restoreUserFromToken, verifyUser, resendVerificationEmail, verifyUserToken, updateMain, updateAbout } from './controllers/userController.js';
+import { loginUser, registerUser, userLogout, restoreUserFromToken, verifyUser, resendVerificationEmail, verifyUserToken, updateMain, updateAbout, deleteUserAccount } from './controllers/userController.js';
 import {
   getReportHelper, createReport, getReportList, getReport,
   updateReportStatus, removeReport
@@ -19,7 +19,9 @@ import {
 import {
   getChatList, getChatMessages, getMessageList, removeChat, cleanupExpiredRecords
 } from './controllers/chatController.js';
-import { getAdminUsers, requireModerator, updateAdminUser } from './controllers/adminController.js';
+import {
+  getAdminUsers, requireModerator, updateAdminUser, deleteAdminUser, restoreAdminUser
+} from './controllers/adminController.js';
 
 import { fileURLToPath } from 'url';
 
@@ -94,10 +96,10 @@ app.get('/about', (req, res) => { res.render('help/about', { ...getSession(req),
 app.get('/contact', (req, res) => { res.render('help/contact', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/help', (req, res) => { res.render('help/help', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 // -----------------------------------------------------------------------------------------------------------------------------
-app.get('/admin', (req, res) => res.render('admin/panel', getSession(req)));
-app.get('/admin/reports', (req, res) => res.render('admin/reports', getSession(req)));
-app.get('/admin/history', (req, res) => res.render('admin/history', getSession(req)));
-app.get('/admin/users', (req, res) => res.render('admin/users', getSession(req)));
+app.get('/admin', (req, res) => { res.render('admin/panel', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/admin/reports', (req, res) => { res.render('admin/reports', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/admin/history', (req, res) => { res.render('admin/history', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/admin/users', (req, res) => { res.render('admin/users', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.use(express.static(publicDir));
 // REST API kont użytkowników: rejestracja, logowanie i aktualizacja profilu.
 app.post('/logout', userLogout);
@@ -108,6 +110,7 @@ app.post('/api/user/verify', verifyUser);
 app.post('/api/user/verify/resend', resendVerificationEmail);
 app.post('/api/user/update/main', updateMain); // username, email, password
 app.post('/api/user/update/about', updateAbout);
+app.delete('/api/user/account', deleteUserAccount);
 // REST API kont użytkowników i reportowania.
 app.get('/api/report/helper', getReportHelper);
 app.post('/api/report/create', createReport);
@@ -123,6 +126,8 @@ app.patch('/api/admin/reports/:reportId/status', requireModerator, updateReportS
 app.delete('/api/admin/reports/:reportId', requireModerator, removeReport);
 app.get('/api/admin/users', requireModerator, getAdminUsers);
 app.patch('/api/admin/users/:userId', requireModerator, updateAdminUser);
+app.delete('/api/admin/users/:userId', requireModerator, deleteAdminUser);
+app.post('/api/admin/users/:userId/restore', requireModerator, restoreAdminUser);
 
 const server = http.createServer(app);
 const io = new Server(server, {

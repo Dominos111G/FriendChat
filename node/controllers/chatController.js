@@ -1,9 +1,31 @@
 import { FieldValue } from 'firebase-admin/firestore';
 
-import { getChatsCollection, getFirestoreDb, getReportsCollection } from './firebaseController.js';
+import {
+  getChatsCollection, getFirestoreDb, getReportsCollection, getUsersCollection
+} from './firebaseController.js';
 import { getPagination } from './pagination.js';
 
 const retentionMonths = 12;
+
+async function hasRecentlyDeletedAccount(userIds, cutoff, accountCache) {
+  const ids = [...new Set(userIds.filter((id) =>
+    typeof id === 'string' && id && !id.startsWith('socket_')
+  ))];
+  const users = await Promise.all(ids.map((id) => {
+    if (!accountCache.has(id)) {
+      accountCache.set(id, getUsersCollection().doc(id).get());
+    }
+    return accountCache.get(id);
+  }));
+  return users.some((userSnapshot) => {
+    if (!userSnapshot.exists) return false;
+    const deletedAt = userSnapshot.data().deletedAt;
+    if (!deletedAt) return false;
+    const deletedDate = deletedAt.toDate?.() ?? deletedAt;
+    const deletedTime = new Date(deletedDate).getTime();
+    return Number.isFinite(deletedTime) && deletedTime > cutoff.getTime();
+  });
+}
 
 // Saves the server-verified room participants once, before its first message or report.
 export async function ensureChatRecord(chat) {
@@ -185,6 +207,7 @@ export async function removeChat(req, res) {
 export async function cleanupExpiredRecords() {
   const cutoff = new Date();
   cutoff.setUTCMonth(cutoff.getUTCMonth() - retentionMonths);
+  const accountCache = new Map();
 
   let lastChatDoc = null;
   while (true) {
@@ -193,7 +216,13 @@ export async function cleanupExpiredRecords() {
     const expiredChats = await query.get();
     if (expiredChats.empty) break;
     for (const chatDoc of expiredChats.docs) {
-      if (chatDoc.data().state === 'ended') {
+      const chat = chatDoc.data();
+      const hasArchivedParticipant = await hasRecentlyDeletedAccount(
+        chat.participantIds || [],
+        cutoff,
+        accountCache
+      );
+      if (chat.state === 'ended' && !hasArchivedParticipant) {
         await getFirestoreDb().recursiveDelete(chatDoc.ref);
       }
     }
@@ -207,7 +236,13 @@ export async function cleanupExpiredRecords() {
     const expiredReports = await query.get();
     if (expiredReports.empty) break;
     for (const reportDoc of expiredReports.docs) {
-      if (['resolved', 'dismissed'].includes(reportDoc.data().status)) {
+      const report = reportDoc.data();
+      const hasArchivedParticipant = await hasRecentlyDeletedAccount(
+        [report.reporterUserId, report.targetUserId].filter(Boolean),
+        cutoff,
+        accountCache
+      );
+      if (['resolved', 'dismissed'].includes(report.status) && !hasArchivedParticipant) {
         await reportDoc.ref.delete();
       }
     }

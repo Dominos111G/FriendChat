@@ -6,6 +6,7 @@
   <title>FriendChat - Users</title>
   <link rel="stylesheet" href="/css/all.css">
   <link rel="stylesheet" href="/css/help.css">
+  <link rel="stylesheet" href="/css/admin-users.css">
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
@@ -16,7 +17,7 @@
       <p id="usersMessage" role="status"></p>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Username</th><th>Email</th><th>Access level</th><th>Save</th></tr></thead>
+          <thead><tr><th>User ID</th><th>Username</th><th>Email</th><th>Access level</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="usersRows"></tbody>
         </table>
       </div>
@@ -25,6 +26,14 @@
       <button id="nextPage" type="button">Next</button>
     </article>
   </main>
+  <dialog id="generatedPasswordDialog">
+    <h2>Account restored</h2>
+    <p>Copy this new password and share it with the account owner. It will not be shown again.</p>
+    <input id="generatedPassword" type="text" readonly>
+    <button id="copyGeneratedPassword" type="button">Copy password</button>
+    <p id="passwordCopyMessage" role="status"></p>
+    <button id="closePasswordDialog" type="button">Close</button>
+  </dialog>
   <%- include('../elements/footer.ejs') %>
   <script>
     const userLimit = 50;
@@ -41,10 +50,29 @@
 
       for (const account of result.data) {
         const row = document.createElement("tr");
+        const archived = Boolean(account.deletedAt);
+        const canModify = Boolean(account.canModify);
+        if (archived) row.classList.add("archived-user");
+
+        const idCell = document.createElement("td");
+        const idInput = document.createElement("input");
+        idInput.className = "user-id-input";
+        idInput.value = account.id;
+        idInput.readOnly = true;
+        idInput.setAttribute("aria-label", "User ID");
+        idCell.appendChild(idInput);
+        const copyId = document.createElement("button");
+        copyId.type = "button";
+        copyId.textContent = "Copy ID";
+        copyId.addEventListener("click", () => copyText(account.id).catch(showError));
+        idCell.appendChild(copyId);
+        row.appendChild(idCell);
+
         const usernameCell = document.createElement("td");
         const username = document.createElement("input");
         username.value = account.username || "";
         username.maxLength = 20;
+        username.disabled = archived || !canModify;
         usernameCell.appendChild(username);
         row.appendChild(usernameCell);
 
@@ -52,6 +80,7 @@
         const email = document.createElement("input");
         email.type = "email";
         email.value = account.email || "";
+        email.disabled = archived || !canModify;
         emailCell.appendChild(email);
         row.appendChild(emailCell);
 
@@ -64,18 +93,44 @@
           option.selected = account.permissions === level;
           permissions.appendChild(option);
         }
-        permissions.disabled = !canChangePermissions;
+        permissions.disabled = archived || !canChangePermissions || !canModify;
         permissionCell.appendChild(permissions);
         row.appendChild(permissionCell);
 
-        const saveCell = document.createElement("td");
-        const save = document.createElement("button");
-        save.textContent = "Save";
-        save.addEventListener("click", () =>
-          saveUser(account.id, username.value, email.value, Number(permissions.value)).catch(showError)
-        );
-        saveCell.appendChild(save);
-        row.appendChild(saveCell);
+        const statusCell = document.createElement("td");
+        statusCell.textContent = archived
+          ? `Archived${account.deletedAt ? ` (${new Date(account.deletedAt).toLocaleString()})` : ""}`
+          : account.isActive ? "Active" : "Unverified";
+        row.appendChild(statusCell);
+
+        const actionsCell = document.createElement("td");
+        if (archived) {
+          const restore = document.createElement("button");
+          restore.type = "button";
+          restore.textContent = "Restore";
+          restore.disabled = !canModify;
+          restore.addEventListener("click", () =>
+            restoreUser(account.id).catch(showError)
+          );
+          actionsCell.appendChild(restore);
+        } else if (canModify) {
+          const save = document.createElement("button");
+          save.type = "button";
+          save.textContent = "Save";
+          save.addEventListener("click", () =>
+            saveUser(account.id, username.value, email.value, Number(permissions.value)).catch(showError)
+          );
+          actionsCell.appendChild(save);
+
+          const archive = document.createElement("button");
+          archive.type = "button";
+          archive.textContent = "Delete";
+          archive.addEventListener("click", () =>
+            deleteUser(account.id).catch(showError)
+          );
+          actionsCell.appendChild(archive);
+        }
+        row.appendChild(actionsCell);
         rows.appendChild(row);
       }
 
@@ -101,6 +156,50 @@
       await loadUsers();
     }
 
+    async function deleteUser(userId) {
+      if (!window.confirm("Archive this account now? Its access will end immediately.")) return;
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+        method: "DELETE"
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not archive user.");
+      if (result.deletedSelf) {
+        window.location.assign("/login");
+        return;
+      }
+      document.getElementById("usersMessage").textContent = result.message;
+      await loadUsers();
+    }
+
+    async function restoreUser(userId) {
+      if (!window.confirm("Restore this account and generate a new password?")) return;
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/restore`, {
+        method: "POST"
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not restore user.");
+      document.getElementById("generatedPassword").value = result.password;
+      document.getElementById("passwordCopyMessage").textContent = "";
+      document.getElementById("generatedPasswordDialog").showModal();
+      document.getElementById("usersMessage").textContent = result.message;
+      await loadUsers();
+    }
+
+    async function copyText(value) {
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = value;
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+        if (!copied) throw new Error("Could not copy to clipboard.");
+      }
+      document.getElementById("usersMessage").textContent = "Copied.";
+    }
+
     // Displays administrative API errors.
     function showError(error) {
       document.getElementById("usersMessage").textContent = error.message;
@@ -113,6 +212,18 @@
     document.getElementById("nextPage").addEventListener("click", () => {
       userOffset += userLimit;
       loadUsers().catch(showError);
+    });
+    document.getElementById("copyGeneratedPassword").addEventListener("click", () => {
+      copyText(document.getElementById("generatedPassword").value)
+        .then(() => {
+          document.getElementById("passwordCopyMessage").textContent = "Password copied.";
+        })
+        .catch((error) => {
+          document.getElementById("passwordCopyMessage").textContent = error.message;
+        });
+    });
+    document.getElementById("closePasswordDialog").addEventListener("click", () => {
+      document.getElementById("generatedPasswordDialog").close();
     });
     loadUsers().catch(showError);
   </script>
