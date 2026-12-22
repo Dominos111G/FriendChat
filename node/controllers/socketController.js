@@ -63,10 +63,16 @@ function validateInfo(data, session) {
   };
 }
 
-function getSessionInfo(session) {
+function getSessionInfo(session, connId) {
   const sessionUser = session?.user;
   if (!sessionUser) {
-    return null;
+    return {
+      userid: null,
+      nick: "Guest_" + connId.slice(7, 13),
+      age: null,
+      gender: null,
+      country: null
+     };
   }
 
   const result = validateInfo({
@@ -282,7 +288,7 @@ export function registerServerSocket(io){
       socket,
       status: 'Idle',
       mode: 'text',
-      info: getSessionInfo(socket.request.session),
+      info: getSessionInfo(socket.request.session, connectionId),
       pref: null
     });
     socket.emit('connectionId', connectionId);
@@ -295,7 +301,7 @@ export function registerServerSocket(io){
       }
       const isAuthenticated = Boolean(socket.request.session?.user?.id);
       if (isAuthenticated) {
-        user.info = getSessionInfo(socket.request.session);
+        user.info = getSessionInfo(socket.request.session, connectionId);
       } else if (data?.info !== undefined) {
         const infoResult = validateInfo(data.info, socket.request.session);
         if (!infoResult.valid) {
