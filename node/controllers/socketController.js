@@ -9,6 +9,8 @@ const validStatuses = ['Idle', 'Searching', 'Connected'];
 const validGenders = ['-', 'Male', 'Female', 'Other'];
 const maxAge = 120;
 const maxMessageLength = 1000;
+const textDisconnectGraceMs = 2 * 60 * 1000;
+const pendingLeaveNotifications = new Map();
 
 function getConnectionId(socket) {
   // Zalogowani użytkownicy mają stałe ID; goście są identyfikowani przez socket.
@@ -220,10 +222,32 @@ function getChatParticipant(connectionId, user) {
   };
 }
 
-function leaveChat(connectionId) {
+function clearPendingLeaveNotification(connectionId) {
+  const timer = pendingLeaveNotifications.get(connectionId);
+  if (timer) {
+    clearTimeout(timer);
+    pendingLeaveNotifications.delete(connectionId);
+  }
+}
+
+function scheduleLeaveNotification(connectionId, partner) {
+  clearPendingLeaveNotification(connectionId);
+  const timer = setTimeout(() => {
+    pendingLeaveNotifications.delete(connectionId);
+    if (connectedUsers.get(connectionId) === partner) {
+      partner.socket.emit('left');
+    }
+  }, textDisconnectGraceMs);
+  if (typeof timer.unref === 'function') timer.unref();
+  pendingLeaveNotifications.set(connectionId, timer);
+}
+
+function leaveChat(connectionId, { socketDisconnected = false } = {}) {
+  clearPendingLeaveNotification(connectionId);
   // Rozłącza parę i powiadamia partnera o opuszczeniu pokoju.
   const user = connectedUsers.get(connectionId);
   const partnerId = connectedPairs.get(connectionId);
+  const chatType = user?.chat?.type;
   if (user?.chat) {
     void endChatRecord(user.chat);
   }
@@ -232,7 +256,14 @@ function leaveChat(connectionId) {
   if (partnerId !== undefined) {
     const partner = connectedUsers.get(partnerId);
     if (partner) {
-      partner.socket.emit('left');
+      if (socketDisconnected && chatType === 'video') {
+        partner.socket.emit('partner-unresponsive');
+      } else if (socketDisconnected && chatType === 'text') {
+        partner.socket.emit('partner-disconnected');
+        scheduleLeaveNotification(partnerId, partner);
+      } else {
+        partner.socket.emit('left');
+      }
     }
   }
 }
@@ -274,10 +305,11 @@ export function registerServerSocket(io){
 
   io.on('connection', (socket) => {
     const connectionId = socket.data.connectionId;
+    clearPendingLeaveNotification(connectionId);
     // Zapobiega równoległym sesjom tego samego użytkownika.
     const previousUser = connectedUsers.get(connectionId);
     if (previousUser) {
-      leaveChat(connectionId);
+      leaveChat(connectionId, { socketDisconnected: true });
       connectedUsers.delete(connectionId);
       previousUser.socket.disconnect(true);
       console.log(`Replaced previous socket for connection: ${connectionId}`);
@@ -327,7 +359,7 @@ export function registerServerSocket(io){
       console.log(`Socket disconnected: ${connectionId}`);
       const user = connectedUsers.get(connectionId);
       if (user?.socket !== socket) return;
-      leaveChat(connectionId);
+      leaveChat(connectionId, { socketDisconnected: true });
       connectedUsers.delete(connectionId);
     });
 

@@ -264,6 +264,11 @@ socket.on("left", () => {
   setStatus("The other user left the conversation.");
 });
 
+socket.on("partner-unresponsive", () => {
+  endChat(false);
+  setStatus("The other user is not responding.");
+});
+
 socket.on("disconnect", () => {
   endChat(false);
   setStatus("Server connection lost. Reconnect and start a new chat.");

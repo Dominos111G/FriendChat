@@ -6,7 +6,9 @@ import cors from 'cors';
 import path from 'path';
 import { randomBytes } from 'node:crypto';
 import { Server } from 'socket.io';
-import {connectedUsers} from './holders/usersHolder.js';
+import {
+  connectedUsers, getOnlineVisitorCount, onlineVisitors
+} from './holders/usersHolder.js';
 
 // Główny serwer HTTP: trasy stron i REST API łączy z logiką kontrolerów.
 import { registerServerSocket } from './controllers/socketController.js';
@@ -63,7 +65,11 @@ const DEFAULT_SESSION = {
 }
 function getSession(req) {
   // Zawsze zwraca kompletny obiekt danych użytkownika dla widoków EJS.
-  return { user: { ...DEFAULT_SESSION.user, ...req.session.user } };
+  return {
+    user: { ...DEFAULT_SESSION.user, ...req.session.user },
+    connectedUsers: connectedUsers.size,
+    onlineVisitors: getOnlineVisitorCount()
+  };
 }
 
 // Protects admin pages and templates from unauthenticated requests.
@@ -100,6 +106,20 @@ app.get('/admin/history', (req, res) => res.render('admin/history', getSession(r
 app.get('/admin/users', (req, res) => res.render('admin/users', getSession(req)));
 app.use(express.static(publicDir));
 // REST API kont użytkowników: rejestracja, logowanie i aktualizacja profilu.
+app.post('/api/presence/heartbeat', (req, res) => {
+  const visitorId = req.body?.visitorId;
+  if (typeof visitorId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+    return res.status(400).json({ success: false, message: 'A valid visitor ID is required.' });
+  }
+
+  onlineVisitors.set(visitorId, Date.now());
+  return res.status(200).json({
+    success: true,
+    connected: connectedUsers.size,
+    total: getOnlineVisitorCount()
+  });
+});
 app.post('/logout', userLogout);
 app.post('/api/user/verifyToken', verifyUserToken);
 app.post('/api/user/login', loginUser);
