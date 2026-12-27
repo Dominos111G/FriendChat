@@ -191,11 +191,18 @@
         sendBtn.disabled = true;
         messageBox.disabled = true;
         partnerName = null;
+        partnerLoggedIn = false;
         isChatStarted = false;
         reportControls.setRoomId(null);
         if (startBtn) startBtn.textContent = "New Chat";
         showIdleStatus();
         chat("User left the chat", "server");
+    });
+    socket.on("partner-disconnected", () => {
+        sendBtn.disabled = true;
+        messageBox.disabled = true;
+        reportControls.setRoomId(null);
+        chat("Waiting for the other user to respond...", "server");
     });
     function start() {
         socket.emit("start");
