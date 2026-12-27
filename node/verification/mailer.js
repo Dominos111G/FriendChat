@@ -42,3 +42,25 @@ export async function sendActivationEmail(userEmail, activationToken) {
     return { success: false, error };
   }
 }
+
+export async function sendPasswordResetEmail(userEmail, resetToken) {
+  const appUrl = (process.env.APP_URL || 'https://friendchat.space').replace(/\/$/, '');
+  const resetLink = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+
+  try {
+    const info = await transporter.sendMail({
+      from: '"FriendChat.Space" <no-reply@friendchat.space>',
+      to: userEmail,
+      subject: 'Reset your password',
+      text: `To reset your password, open this link: ${resetLink}\n\nThe link expires in one hour. If you did not request a password reset, ignore this message.`,
+      html: `<p>We received a request to reset your password.</p>
+        <p><a href="${resetLink}">Reset your password</a></p>
+        <p>This link expires in one hour. If you did not request a password reset, ignore this message.</p>`
+    });
+    console.log('Password reset email sent successfully! ID:', info.messageId);
+    return { success: true };
+  } catch (error) {
+    console.error('Error sending password reset email:', error);
+    return { success: false, error };
+  }
+}

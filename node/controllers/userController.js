@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import util from 'node:util';
 
@@ -8,7 +8,7 @@ import {
   getLoginDetailsCollection, getTokensCollection,
   getReportsCollection
 } from './firebaseController.js';
-import { sendActivationEmail } from '../verification/mailer.js';
+import { sendActivationEmail, sendPasswordResetEmail } from '../verification/mailer.js';
 import { validateBirthday } from './profileValidation.js';
 import { connectedUsers } from '../holders/usersHolder.js';
 
@@ -173,7 +173,7 @@ export async function registerUser(req, res) {
     const passwordHash = await bcrypt.hash(password, 10);
 
     // Konto musi zostać zweryfikowane kodem wysłanym na adres e-mail.
-    await usersRef.add({ 
+    const userRef = await usersRef.add({ 
       username, 
       email, 
       passwordHash, 
@@ -188,7 +188,14 @@ export async function registerUser(req, res) {
       lastLogin: null
     });
 
-    await sendActivationEmail(email, verifyCode);
+    const mailResult = await sendActivationEmail(email, verifyCode);
+    if (!mailResult.success) {
+      await userRef.update({ verifyEmailSentAt: null });
+      return res.status(502).json({
+        success: false,
+        message: 'Account created, but the verification email could not be sent. Please request another email.'
+      });
+    }
 
     return res.status(200).json({ success: true, message: 'Registration successful. Please verify your account.' });
   } catch (err) {
@@ -334,6 +341,159 @@ export async function resendVerificationEmail(req, res) {
     console.error('Error while resending verification email:', err);
     return res.status(500).json({ success: false, message: 'Internal server error.' });
   }
+}
+
+export async function requestPasswordReset(req, res) {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'A valid email address is required.' });
+    }
+
+    const usersRef = getUsersCollection();
+    const snapshot = await usersRef.where('email', '==', email).get();
+    const userDoc = snapshot.docs.find((doc) => {
+      const userData = doc.data();
+      return userData.isActive && !isDeletedAccount(userData);
+    });
+    if (!userDoc) {
+      return res.status(200).json({
+        success: true,
+        message: 'If an active account exists for this email, a password reset link will be sent.'
+      });
+    }
+
+    const userRef = userDoc.ref;
+    const rawToken = randomBytes(32).toString('base64url');
+    const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+    const now = Date.now();
+    const resetRequest = await usersRef.firestore.runTransaction(async (transaction) => {
+      const userSnapshot = await transaction.get(userRef);
+      if (!userSnapshot.exists) {
+        return { shouldSend: false };
+      }
+
+      const userData = userSnapshot.data();
+      if (!userData.isActive || isDeletedAccount(userData)) {
+        return { shouldSend: false };
+      }
+
+      const lastSentAt = userData.passwordResetEmailSentAt;
+      const lastSentTime = lastSentAt instanceof Date
+        ? lastSentAt.getTime()
+        : lastSentAt?.toMillis?.();
+      if (Number.isFinite(lastSentTime) && now - lastSentTime < 2 * 60 * 1000) {
+        return { shouldSend: false };
+      }
+
+      transaction.update(userRef, {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: new Date(now + 60 * 60 * 1000),
+        passwordResetEmailSentAt: new Date(now)
+      });
+      return { shouldSend: true };
+    });
+
+    if (resetRequest.shouldSend) {
+      const mailResult = await sendPasswordResetEmail(email, rawToken);
+      if (!mailResult.success) {
+        await usersRef.firestore.runTransaction(async (transaction) => {
+          const userSnapshot = await transaction.get(userRef);
+          if (userSnapshot.exists &&
+              userSnapshot.data().passwordResetTokenHash === tokenHash) {
+            transaction.update(userRef, {
+              passwordResetTokenHash: null,
+              passwordResetExpiresAt: null,
+              passwordResetEmailSentAt: null
+            });
+          }
+        });
+        return res.status(502).json({
+          success: false,
+          message: 'Could not send the password reset email. Please try again later.'
+        });
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'If an active account exists for this email, a password reset link will be sent.'
+    });
+  } catch (err) {
+    console.error('Error while requesting password reset:', err);
+    return res.status(500).json({ success: false, message: 'Internal server error.' });
+  }
+}
+
+export async function resetPassword(req, res) {
+  try {
+    const token = typeof req.body?.token === 'string' ? req.body.token : '';
+    const newPassword = req.body?.password;
+    if (!token || typeof newPassword !== 'string') {
+      return res.status(400).json({ success: false, message: 'Reset token and new password are required.' });
+    }
+    if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) ||
+        !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      return res.status(400).json({ success: false, message: 'Password must meet the required criteria.' });
+    }
+
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const usersRef = getUsersCollection();
+    const snapshot = await usersRef.where('passwordResetTokenHash', '==', tokenHash).get();
+    if (snapshot.empty) {
+      return res.status(400).json({ success: false, message: 'Reset link is invalid or expired.' });
+    }
+
+    const userRef = snapshot.docs[0].ref;
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const wasReset = await usersRef.firestore.runTransaction(async (transaction) => {
+      const userSnapshot = await transaction.get(userRef);
+      const userData = userSnapshot.data();
+      const expiresAt = userData?.passwordResetExpiresAt;
+      const expiresAtTime = expiresAt?.toMillis?.() ?? new Date(expiresAt).getTime();
+      if (!userSnapshot.exists || userData.passwordResetTokenHash !== tokenHash ||
+          !Number.isFinite(expiresAtTime) || expiresAtTime <= Date.now()) {
+        return false;
+      }
+
+      transaction.update(userRef, {
+        passwordHash,
+        passwordResetTokenHash: null,
+        passwordResetExpiresAt: null
+      });
+      return true;
+    });
+
+    if (!wasReset) {
+      return res.status(400).json({ success: false, message: 'Reset link is invalid or expired.' });
+    }
+
+    const rememberTokens = await getTokensCollection().where('userId', '==', userRef.id).get();
+    await Promise.all(rememberTokens.docs.map((tokenDoc) => tokenDoc.ref.delete()));
+    return res.status(200).json({ success: true, message: 'Password reset successfully.' });
+  } catch (err) {
+    console.error('Error while resetting password:', err);
+    return res.status(500).json({ success: false, message: 'Internal server error.' });
+  }
+}
+
+export async function isPasswordResetTokenValid(token) {
+  if (typeof token !== 'string' || !token) {
+    return false;
+  }
+
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const snapshot = await getUsersCollection()
+    .where('passwordResetTokenHash', '==', tokenHash)
+    .get();
+  if (snapshot.empty) {
+    return false;
+  }
+
+  const userData = snapshot.docs[0].data();
+  const expiresAt = userData.passwordResetExpiresAt;
+  const expiresAtTime = expiresAt?.toMillis?.() ?? new Date(expiresAt).getTime();
+  return Boolean(userData.isActive) && Number.isFinite(expiresAtTime) && expiresAtTime > Date.now();
 }
 
 export async function verifyUser(req, res) {
