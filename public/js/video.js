@@ -8,7 +8,6 @@ const remoteVideo = document.getElementById("remoteVideo");
 const statusMessage = document.getElementById("videoStatus");
 const startButton = document.getElementById("StartButton");
 const microphoneButton = document.getElementById("MicrophoneButton");
-const cameraButton = document.getElementById("CameraButton");
 
 const peerConfiguration = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
@@ -26,15 +25,10 @@ function setStatus(message) {
 
 function updateMediaButtons() {
   const hasAudio = Boolean(localStream?.getAudioTracks().length);
-  const hasVideo = Boolean(localStream?.getVideoTracks().length);
   microphoneButton.disabled = !hasAudio;
-  cameraButton.disabled = !hasVideo;
   microphoneButton.textContent = localStream?.getAudioTracks().some(track => track.enabled)
     ? "Mute microphone"
     : "Unmute microphone";
-  cameraButton.textContent = localStream?.getVideoTracks().some(track => track.enabled)
-    ? "Turn camera off"
-    : "Turn camera on";
 }
 
 function updateStartButton() {
@@ -215,15 +209,6 @@ startButton.addEventListener("click", async () => {
 
 microphoneButton.addEventListener("click", () => {
   const tracks = localStream?.getAudioTracks() || [];
-  if (!tracks.length) return;
-  tracks.forEach(track => {
-    track.enabled = !track.enabled;
-  });
-  updateMediaButtons();
-});
-
-cameraButton.addEventListener("click", () => {
-  const tracks = localStream?.getVideoTracks() || [];
   if (!tracks.length) return;
   tracks.forEach(track => {
     track.enabled = !track.enabled;
