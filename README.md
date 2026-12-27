@@ -39,6 +39,11 @@ Przed wdrożeniem sprawdź istniejące wartości `permissions`: starsza rejestra
 ustawiała `1` każdemu nowemu kontu, a aplikacja nie zmienia automatycznie
 istniejących rekordów.
 
+Na stronie logowania można poprosić o link do resetu hasła. Link jest ważny
+przez godzinę i może być użyty tylko raz; w środowisku lokalnym ustaw opcjonalne
+`APP_URL`, aby link w wiadomości prowadził do lokalnego adresu aplikacji
+(domyślnie `https://friendchat.space`).
+
 ### ROZMOWA WIDEO
 1. Po kliknięciu „New Chat” przeglądarka prosi o dostęp do kamery i mikrofonu.
 2. Użytkownik trafia do kolejki wideo, oddzielnej od kolejki czatu tekstowego.

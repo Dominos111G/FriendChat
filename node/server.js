@@ -13,7 +13,7 @@ import {
 // Główny serwer HTTP: trasy stron i REST API łączy z logiką kontrolerów.
 import { registerServerSocket } from './controllers/socketController.js';
 
-import { loginUser, registerUser, userLogout, restoreUserFromToken, verifyUser, resendVerificationEmail, verifyUserToken, updateMain, updateAbout, deleteUserAccount } from './controllers/userController.js';
+import { loginUser, registerUser, userLogout, restoreUserFromToken, verifyUser, resendVerificationEmail, verifyUserToken, updateMain, updateAbout, deleteUserAccount, requestPasswordReset, resetPassword, isPasswordResetTokenValid } from './controllers/userController.js';
 import {
   getReportHelper, createReport, getReportList, getReport,
   updateReportStatus, removeReport
@@ -89,6 +89,24 @@ app.get('/', async (req, res) => {
   }
 });
 app.get('/login', (req, res) => { res.render('login', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/forgot-password', (req, res) => {
+  res.render('forgot-password', { ...getSession(req), connectedUsers: connectedUsers.size, resetMode: false });
+});
+app.get('/reset-password', async (req, res) => {
+  try {
+    const token = typeof req.query.token === 'string' ? req.query.token : '';
+    const tokenValid = await isPasswordResetTokenValid(token);
+    return res.render('forgot-password', {
+      ...getSession(req),
+      connectedUsers: connectedUsers.size,
+      resetMode: true,
+      tokenValid
+    });
+  } catch (err) {
+    console.error('Error while checking password reset link:', err);
+    return res.status(500).send('Internal server error.');
+  }
+});
 app.get('/account', (req, res) => { res.render('account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/verify-account', (req, res) => { res.render('verify-account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/room/chat', (req, res) => { res.render('room/chat', { ...getSession(req), connectedUsers: connectedUsers.size }); });
@@ -126,6 +144,8 @@ app.post('/logout', userLogout);
 app.post('/api/user/verifyToken', verifyUserToken);
 app.post('/api/user/login', loginUser);
 app.post('/api/user/register', registerUser);
+app.post('/api/user/password-reset/request', requestPasswordReset);
+app.post('/api/user/password-reset', resetPassword);
 app.post('/api/user/verify', verifyUser);
 app.post('/api/user/verify/resend', resendVerificationEmail);
 app.post('/api/user/update/main', updateMain); // username, email, password
