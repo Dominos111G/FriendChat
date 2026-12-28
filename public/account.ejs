@@ -20,26 +20,50 @@
         <dt>Email</dt><dd><%= user.email || 'Not provided' %></dd>
         <dt>Age</dt><dd><%= user.age || 'Not provided' %></dd>
         <dt>Country</dt><dd><%= user.country || 'Not provided' %></dd>
-      </dl>
-      <% if (user.id) { %>
-        <button id="open-delete-account" type="button">Delete account</button>
-      <% } %>
-      <form id="update_password">
-        <label for="old_password">Old Password:</label><br>
-        <input type="password" id="old_password" name="old_password" required><br>
+      </dl><br>
+      <table>
+        <tr>
+            <td>
+                <form id="update_password">
+                    <label for="old_password">Old Password:</label><br>
+                    <input type="password" id="old_password" name="old_password" required><br>
 
-        <label for="new_password">New Password:</label><br>
-        <input type="password" id="new_password" name="new_password" required><br>
+                    <label for="new_password">New Password:</label><br>
+                    <input type="password" id="new_password" name="new_password" required><br>
 
-        <button type="submit" id="change-password">Change Password</button>
-      </form>
+                    <button type="submit" id="change-password">Change Password</button>
+                </form>
+            </td>
+            <td>
+                <form id="update_name">
+                    <label for="new_name">New Username:</label><br>
+                    <input type="text" id="new_name" name="new_name" required><br>
 
-      <form id="update_name">
-        <label for="new_name">New Username:</label><br>
-        <input type="text" id="new_name" name="new_name" required><br>
+                    <button type="submit" id="change-name">Change Name</button>
+                </form>
+            </td>
+            <td>
+                <form id="update_email">
+                    <label for="new_email">New Email:</label><br>
+                    <input type="email" id="new_email" name="new_email" required><br>
 
-        <button type="submit" id="change-name">Change Name</button>
-      </form>
+                    <button type="submit" id="change-email">Change Email</button>
+                </form>
+            </td>
+            <td>
+                <form id="update_country">
+                    <label for="new_country">New Country:</label><br>
+                    <input type="text" id="new_country" name="new_country" required><br>
+
+                    <button type="submit" id="change-country">Change Country</button>
+                </form>
+            </td>
+            <td>
+                <% if (user.id) { %>
+                    <button id="open-delete-account" type="button">Delete account</button>
+                <% } %>
+            </td>
+      </table>
     </div>
   <% if (user.id) { %>
     <%- include('elements/delete-account-dialog.ejs') %>
@@ -111,10 +135,80 @@
                 document.getElementById('change-name').disabled = false;
             }
         }
-      document.getElementById('update_name').addEventListener('submit', (e) => {
+        document.getElementById('update_name').addEventListener('submit', (e) => {
             e.preventDefault();
             document.getElementById('change-name').disabled = true;
             changeName();
+        });
+
+        async function changeEmail() {
+            const url = '/api/user/update/main';
+            const data = {
+                action: "updateEmail",
+                email: document.getElementById('new_email').value
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || `HTTP error! Status: ${response.status}`);
+                }
+                alert(result.message);
+                console.log('Success: ' + result.message);
+            } catch (error) {
+                console.error('Error sending action: ', error.message);
+            } finally {
+                document.getElementById('change-email').disabled = false;
+            }
+        }
+        document.getElementById('update_email').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('change-email').disabled = true;
+            changeEmail();
+        });
+
+        async function changeCountry() {
+            const url = '/api/user/update/main';
+            const data = {
+                action: "updateCountry",
+                country: document.getElementById('new_country').value
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || `HTTP error! Status: ${response.status}`);
+                }
+                alert(result.message);
+                console.log('Success: ' + result.message);
+            } catch (error) {
+                console.error('Error sending action: ', error.message);
+            } finally {
+                document.getElementById('change-country').disabled = false;
+            }
+        }
+        document.getElementById('update_country').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('change-country').disabled = true;
+            changeCountry();
         });
 
       const deleteAccountDialog = document.getElementById('delete-account-dialog');

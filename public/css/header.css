@@ -29,6 +29,8 @@ header {
     font-weight: bold;   
     border: 1px solid black;
     border-radius: 5px; 
+    display: flex;
+    align-items: center;
 }
 
 #header-buttons button:hover {

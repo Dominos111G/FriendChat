@@ -36,7 +36,28 @@ input{
 label{
     font-weight: bolder;
 }
-button{
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td {
+    vertical-align: top;
+    text-align: center;
+    padding: 10px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+#open-delete-account {
+    margin-top: 25px;
+    white-space: nowrap;
+}
+#change-password, #open-delete-account, #change-email, #change-name, #change-country{
     background-color: var(--dark-buttons);
     color: white;
     padding: 5px;
@@ -44,7 +65,7 @@ button{
     border-radius: 5px;
     border: 1px solid black;
 }
-button:hover{
+#change-password:hover, #open-delete-account:hover, #change-email:hover, #change-name:hover, #change-country:hover{
     background-color: var(--dark-hover);
 }
 @media screen and (max-width: 800px){
