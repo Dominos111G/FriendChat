@@ -8,7 +8,6 @@ const remoteVideo = document.getElementById("remoteVideo");
 const statusMessage = document.getElementById("videoStatus");
 const startButton = document.getElementById("StartButton");
 const microphoneButton = document.getElementById("MicrophoneButton");
-const cameraButton = document.getElementById("CameraButton");
 
 const peerConfiguration = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
@@ -26,15 +25,10 @@ function setStatus(message) {
 
 function updateMediaButtons() {
   const hasAudio = Boolean(localStream?.getAudioTracks().length);
-  const hasVideo = Boolean(localStream?.getVideoTracks().length);
   microphoneButton.disabled = !hasAudio;
-  cameraButton.disabled = !hasVideo;
   microphoneButton.textContent = localStream?.getAudioTracks().some(track => track.enabled)
     ? "Mute microphone"
     : "Unmute microphone";
-  cameraButton.textContent = localStream?.getVideoTracks().some(track => track.enabled)
-    ? "Turn camera off"
-    : "Turn camera on";
 }
 
 function updateStartButton() {
@@ -191,7 +185,16 @@ startButton.addEventListener("click", async () => {
   setStatus("Allow camera and microphone access to start a video chat.");
 
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+    const hasCamera = stream.getVideoTracks().some(track => track.readyState === "live" && track.enabled);
+    const hasMicrophone = stream.getAudioTracks().some(track => track.readyState === "live");
+    if (!hasCamera || !hasMicrophone) {
+      stream.getTracks().forEach(track => track.stop());
+      setStatus("A working camera and microphone are required to start a video chat.");
+      return;
+    }
+
+    localStream = stream;
     if (!socket.connected) {
       stopMedia();
       setStatus("Server connection lost. Please reconnect and try again.");
@@ -200,13 +203,28 @@ startButton.addEventListener("click", async () => {
 
     localVideo.srcObject = localStream;
     updateMediaButtons();
+    const response = await new Promise((resolve, reject) => {
+      socket.timeout(5000).emit("startVideo", { camera: true, microphone: true }, (error, result) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(result);
+      });
+    });
+    if (!response?.success) {
+      stopMedia();
+      setStatus(response?.message || "The server could not verify camera and microphone access.");
+      return;
+    }
+
     isSearching = true;
     updateStartButton();
     setStatus("Looking for someone to talk to...");
-    socket.emit("startVideo");
   } catch (error) {
-    console.error("Could not access camera and microphone:", error);
-    setStatus(`Could not access camera and microphone: ${error.message}`);
+    stopMedia();
+    console.error("Could not start video chat:", error);
+    setStatus(`Could not start searching: ${error.message}`);
   } finally {
     startButton.disabled = false;
     updateStartButton();
@@ -215,15 +233,6 @@ startButton.addEventListener("click", async () => {
 
 microphoneButton.addEventListener("click", () => {
   const tracks = localStream?.getAudioTracks() || [];
-  if (!tracks.length) return;
-  tracks.forEach(track => {
-    track.enabled = !track.enabled;
-  });
-  updateMediaButtons();
-});
-
-cameraButton.addEventListener("click", () => {
-  const tracks = localStream?.getVideoTracks() || [];
   if (!tracks.length) return;
   tracks.forEach(track => {
     track.enabled = !track.enabled;
