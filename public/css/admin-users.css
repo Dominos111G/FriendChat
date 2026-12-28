@@ -3,7 +3,109 @@
   background-color: #d3d3d3;
   color: #555;
 }
-
 .user-id-input {
   min-width: 12em;
+}
+.panel-admin{
+  background-color: var(--dark-panels);
+  color: var(--dark-color);
+  width: 50%;
+  min-height: 500px;
+  height: auto;
+  text-align: center;
+  margin: 24px auto 110px;
+  border-radius: 25px;
+  border: 2px solid black;
+}
+input{
+    background-color: aliceblue;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid black;
+}
+label{
+    font-weight: bolder;
+}
+#restoreBtn {
+  margin: 2px;
+  background-color: darkblue;
+  color: var(--dark-color);
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+#saveBtn {
+  margin: 2px;
+  background-color: darkgreen;
+  color: var(--dark-color);
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+#archiveBtn {
+  margin: 2px;
+  background-color: darkred;
+  color: var(--dark-color);
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+#nextPage {
+  background-color: var(--dark-buttons);
+  color: white;
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid black;
+}
+#previousPage {
+  background-color: var(--dark-buttons);
+  color: white;
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid black;
+}
+#copyIdBtn {
+  background-color: var(--dark-buttons);
+  color: white;
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid black;
+}
+#closePasswordDialog {
+  background-color: var(--dark-buttons);
+  color: white;
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid black;
+}
+#copyGeneratedPassword{
+  background-color: var(--dark-buttons);
+  color: white;
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid black;
+}
+#restoreBtn:hover, #saveBtn:hover, #archiveBtn:hover {
+  opacity: 0.8;
+}
+#previousPage:hover, #nextPage:hover, #copyIdBtn:hover, #copyGeneratedPassword:hover, #closePasswordDialog:hover {
+    background-color: var(--dark-hover);
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+td {
+    vertical-align: top;
+    text-align: center;
+    padding: 10px;
+}
+a{
+  color: #1558a6;
+  text-decoration: underline;
 }

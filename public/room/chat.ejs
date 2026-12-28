@@ -28,7 +28,7 @@
     <div id="buttons">
       <button id="StartButton">New Chat</button>
       <textarea name="messageBox" id="MessageBox" placeholder="Type your message here... (max 200 characters)" maxlength="200"></textarea>
-      <button id="SendMessageButton">Send</button>
+      <button id="SendMessageButton"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M3,20V4l19,8L3,20Zm2-3l11.85-5L5,7v3.5L11,12L5,13.5V17Zm0,0V12V7v3.5v3V17Z"/></svg></button>
     </div>
     <%- include('../elements/report-dialog.ejs') %>
   </main>
@@ -164,7 +164,7 @@
         partnerLoggedIn = partner.userid != null;
         isChatStarted = true;
         reportControls.setRoomId(data.roomId, socket.id, socket.connectionId);
-        if (startBtn) startBtn.textContent = "Leave Chat";
+        if (startBtn) startBtn.textContent = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z"/></svg>';
         hideChatStatus();
         chat(partnerName ? `Connected with ${partnerName}` : "Connected with user", "server");
         const partnerDetails = document.createElement("p");

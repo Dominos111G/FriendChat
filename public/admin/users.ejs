@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FriendChat - Users</title>
   <link rel="stylesheet" href="/css/all.css">
-  <link rel="stylesheet" href="/css/help.css">
   <link rel="stylesheet" href="/css/admin-users.css">
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
-  <main class="help-page">
+  <main class="panel-admin">
     <article>
       <h1>Users</h1>
       <p><a href="/admin">Administration</a></p>
@@ -62,6 +61,7 @@
         idInput.setAttribute("aria-label", "User ID");
         idCell.appendChild(idInput);
         const copyId = document.createElement("button");
+        copyId.id = "copyIdBtn";
         copyId.type = "button";
         copyId.textContent = "Copy ID";
         copyId.addEventListener("click", () => copyText(account.id).catch(showError));
@@ -106,6 +106,7 @@
         const actionsCell = document.createElement("td");
         if (archived) {
           const restore = document.createElement("button");
+          restore.id = "restoreBtn";
           restore.type = "button";
           restore.textContent = "Restore";
           restore.disabled = !canModify;
@@ -115,6 +116,7 @@
           actionsCell.appendChild(restore);
         } else if (canModify) {
           const save = document.createElement("button");
+          save.id = "saveBtn";
           save.type = "button";
           save.textContent = "Save";
           save.addEventListener("click", () =>
@@ -123,6 +125,7 @@
           actionsCell.appendChild(save);
 
           const archive = document.createElement("button");
+          archive.id = "archiveBtn";
           archive.type = "button";
           archive.textContent = "Delete";
           archive.addEventListener("click", () =>

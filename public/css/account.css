@@ -36,6 +36,27 @@ input{
 label{
     font-weight: bolder;
 }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td {
+    vertical-align: top;
+    text-align: center;
+    padding: 10px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+#open-delete-account {
+    margin-top: 25px;
+    white-space: nowrap;
+}
 button{
     background-color: var(--dark-buttons);
     color: white;

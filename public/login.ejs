@@ -75,6 +75,7 @@
                 window.location.assign('/');
             } catch (error) {
                 console.error('Error sending action: ', error.message);
+                alert('Login failed: ' + error.message);
             } finally {
                 document.getElementById('login_button').disabled = false;
             }
@@ -109,6 +110,7 @@
                 console.log('Success: ' + result.message);
             } catch (error) {
                 console.error('Error sending action: ', error.message);
+                alert('Registration failed: ' + error.message);
             } finally {
                 document.getElementById('reg_button').disabled = false;
             }
