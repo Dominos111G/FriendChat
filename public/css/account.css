@@ -57,7 +57,7 @@ form {
     margin-top: 25px;
     white-space: nowrap;
 }
-button{
+#change-password, #open-delete-account, #change-email, #change-name, #change-country{
     background-color: var(--dark-buttons);
     color: white;
     padding: 5px;
@@ -65,7 +65,7 @@ button{
     border-radius: 5px;
     border: 1px solid black;
 }
-button:hover{
+#change-password:hover, #open-delete-account:hover, #change-email:hover, #change-name:hover, #change-country:hover{
     background-color: var(--dark-hover);
 }
 @media screen and (max-width: 800px){

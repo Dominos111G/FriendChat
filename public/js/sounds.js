@@ -1,4 +1,8 @@
+let status = true
 function playSound(soundName){
+    if(!status){
+        return 
+    }
     let sound;
     try {
         sound = new Audio(`../sounds/${soundName}.mp3`);
@@ -8,4 +12,7 @@ function playSound(soundName){
     } catch (err) {
         console.error(`Error loading ${soundName} sound:`, err);
     }
+}
+function mute(newv){
+    status = newv
 }
