@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FriendChat - Chat history</title>
   <link rel="stylesheet" href="/css/all.css">
-  <link rel="stylesheet" href="/css/help.css">
+  <link rel="stylesheet" href="/css/admin-history.css">
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
-  <main class="help-page">
+  <main class="history-page">
     <article>
       <h1>Chat history</h1>
       <p><a href="/admin">Administration</a></p>
@@ -66,6 +66,7 @@
 
         const actions = document.createElement("td");
         const messagesButton = document.createElement("button");
+        messagesButton.id = 'messageButton';
         messagesButton.textContent = "Messages";
         if (chat.type !== "video") {
           messagesButton.addEventListener("click", () => loadMessages(chat.roomId).catch(showError));
@@ -74,6 +75,7 @@
         }
         actions.appendChild(messagesButton);
         const deleteButton = document.createElement("button");
+        deleteButton.id = 'deleteButton';
         deleteButton.textContent = "Delete room";
         deleteButton.addEventListener("click", () => deleteChat(chat.roomId).catch(showError));
         actions.appendChild(deleteButton);

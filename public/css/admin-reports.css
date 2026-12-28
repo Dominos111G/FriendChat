@@ -1,0 +1,84 @@
+table {
+    width: 100%;
+    border-collapse: collapse;
+    padding:0px 10px 0px 10px;
+}
+td {
+    vertical-align: top;
+    text-align: center;
+    padding: 10px;
+    font-size: medium;
+}
+.report-admin{
+  background-color: var(--dark-panels);
+  color: var(--dark-color);
+  width: 75%;
+  min-height: 600px;
+  height: auto;
+  text-align: center;
+  margin: 24px auto 110px;
+  border-radius: 25px;
+  border: 2px solid #d6d6d6;
+}
+select{
+    text-align: center;
+    background-color: aliceblue;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid black;
+    height: 25px;
+}
+a{
+  color: #1558a6;
+  text-decoration: underline;
+}
+#previousPage, #nextPage, #closeButton{
+  background-color: var(--dark-buttons);
+  color: var(--dark-color);
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid grey;
+}
+#previousPage:hover, #nextPage:hover, #closeButton:hover{
+    background-color: var(--dark-hover);
+}
+#deleteButton{
+  margin: 5px;
+  background-color: darkred;
+  color: var(--dark-color);
+  border: 1px solid darkred;
+  border-radius: 5px;
+  padding: 5px;
+  cursor: pointer;
+}
+#detailsButton{
+  margin: 5px;
+  background-color: darkblue;
+  color: var(--dark-color);
+  border: 1px solid darkblue;
+  border-radius: 5px;
+  padding: 5px;
+  cursor: pointer;
+}
+#updateButton{
+  margin: 5px;
+  background-color: darkgreen;
+  color: var(--dark-color);
+  border: 1px solid darkgreen;
+  border-radius: 5px;
+  padding: 5px;
+  cursor: pointer;
+}
+#updateButton, #detailsButton, #deleteButton{
+    opacity: 0.8;
+}
+dialog{
+  color: var(--dark-color);
+  background-color: var(--dark-panels);
+  border-radius: 25px;
+  border: 2px solid #d6d6d6;
+}
+dialog::backdrop{
+    filter: blur(100%);
+}

@@ -36,6 +36,7 @@
     background-color: var(--dark-panels);
     text-align: center;
     margin: 24px auto 110px;
+    border: 2px solid black;
     border-radius: 25px;
     font-size: medium;
 }

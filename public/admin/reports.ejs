@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FriendChat - Reports</title>
   <link rel="stylesheet" href="/css/all.css">
-  <link rel="stylesheet" href="/css/help.css">
+  <link rel="stylesheet" href="/css/admin-reports.css">
 </head>
 <body>
   <%- include('../elements/header.ejs') %>
-  <main class="help-page">
+  <main class="report-admin">
     <article>
       <h1>Safety reports</h1>
       <p><a href="/admin">Administration</a></p>
@@ -72,6 +72,7 @@
 
         const actions = document.createElement("td");
         const detailsButton = document.createElement("button");
+        detailsButton.id = 'detailsButton';
         detailsButton.textContent = "Details";
         detailsButton.addEventListener("click", () => showReportDetails(report.id).catch(showError));
         actions.appendChild(detailsButton);
@@ -86,6 +87,7 @@
         }
         actions.appendChild(statusSelect);
         const updateButton = document.createElement("button");
+        updateButton.id = 'updateButton'
         updateButton.textContent = "Save status";
         updateButton.addEventListener("click", () =>
           updateReportStatus(report.id, statusSelect.value).catch(showError)
@@ -93,6 +95,7 @@
         actions.appendChild(updateButton);
 
         const deleteButton = document.createElement("button");
+        deleteButton.id = 'deleteButton';
         deleteButton.textContent = "Delete";
         deleteButton.addEventListener("click", () => deleteReport(report.id).catch(showError));
         actions.appendChild(deleteButton);
@@ -116,6 +119,7 @@
       const content = document.createElement("pre");
       content.textContent = JSON.stringify(result.data, null, 2);
       const close = document.createElement("button");
+      close.id = 'closeButton';
       close.textContent = "Close";
       close.addEventListener("click", () => dialog.close());
       dialog.append(content, close);
