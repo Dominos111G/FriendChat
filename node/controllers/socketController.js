@@ -370,12 +370,26 @@ export function registerServerSocket(io){
       changeUserStatus(connectionId, newStatus);
       console.log(`Użytkownik ${connectionId} zmienił status na: ${newStatus}`);
     });
-    socket.on('startVideo', () => {
+    socket.on('startVideo', (data, callback) => {
+      const respond = typeof callback === 'function' ? callback : () => {};
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          data.camera !== true || data.microphone !== true) {
+        return respond({
+          success: false,
+          message: 'Camera and microphone access are required to search for a video chat.'
+        });
+      }
+
       const user = connectedUsers.get(connectionId);
-      if (user) user.mode = 'video';
-      const newStatus = connectedUsers.get(connectionId)?.status === 'Searching' ? 'Idle' : 'Searching';
+      if (!user) {
+        return respond({ success: false, message: 'User is no longer connected.' });
+      }
+
+      user.mode = 'video';
+      const newStatus = user.status === 'Searching' ? 'Idle' : 'Searching';
       changeUserStatus(connectionId, newStatus);
       console.log(`Użytkownik ${connectionId} rozpoczął wyszukiwanie rozmowy wideo`);
+      return respond({ success: true });
     });
     socket.on('message', async (data, callback) => {
       const respond = typeof callback === 'function' ? callback : () => {};
