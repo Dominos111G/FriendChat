@@ -8,6 +8,8 @@ const remoteVideo = document.getElementById("remoteVideo");
 const statusMessage = document.getElementById("videoStatus");
 const startButton = document.getElementById("StartButton");
 const microphoneButton = document.getElementById("MicrophoneButton");
+const remoteVideoName = document.getElementById("remoteVideoName");
+const partnerDetails = document.getElementById("partnerDetails");
 
 const peerConfiguration = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
@@ -67,6 +69,7 @@ function clearRemoteMedia() {
 }
 
 function endChat(notifyServer = true) {
+  const wasActive = isSearching || isPaired;
   if (notifyServer && socket.connected) {
     socket.emit("leave");
   }
@@ -74,7 +77,70 @@ function endChat(notifyServer = true) {
   isPaired = false;
   reportControls.setRoomId(null);
   clearRemoteMedia();
+  clearPartnerDetails();
+  if (wasActive) playSound("leave");
   updateStartButton();
+}
+
+function displayValue(value) {
+  const text = value == null ? "" : String(value).trim();
+  return text && text !== "-" ? text : "-";
+}
+
+function createPartnerDetailsGrid(values, detailsHidden = false) {
+  const detailsGrid = document.createElement("div");
+  detailsGrid.className = "partner-detail-grid";
+  for (const [label, value] of values) {
+    const card = document.createElement("div");
+    card.className = "partner-detail-card";
+    const labelElement = document.createElement("span");
+    labelElement.className = "partner-detail-label";
+    labelElement.textContent = label;
+    const valueElement = document.createElement("span");
+    valueElement.className = "partner-detail-value";
+    valueElement.textContent = detailsHidden ? "[hidden]" : value;
+    if (detailsHidden) valueElement.classList.add("hiddenPartnerDetail");
+    card.append(labelElement, valueElement);
+    detailsGrid.appendChild(card);
+  }
+  return detailsGrid;
+}
+
+function renderPartnerDetails(title, values, detailsHidden = false) {
+  partnerDetails.replaceChildren();
+  const heading = document.createElement("h4");
+  heading.textContent = title;
+  partnerDetails.appendChild(heading);
+  partnerDetails.appendChild(createPartnerDetailsGrid(values, detailsHidden));
+  partnerDetails.hidden = false;
+}
+
+function clearPartnerDetails() {
+  remoteVideoName.textContent = "Guest Video";
+  renderPartnerDetails("Partner details", [
+    ["Gender", "..."],
+    ["Age", "..."],
+    ["Country", "..."]
+  ]);
+}
+
+function showPartnerDetails(data) {
+  const partner = data?.partner && typeof data.partner === "object" ? data.partner : {};
+  const detailsHidden = data?.detailsHidden === true;
+  const partnerName = displayValue(partner.nick);
+  remoteVideoName.textContent = partnerName === "-" ? "Guest" : partnerName;
+  renderPartnerDetails("Partner details", [
+    ["Gender", partner.gender],
+    ["Age", partner.age],
+    ["Country", partner.country]
+  ].map(([label, value]) => [label, displayValue(value)]), detailsHidden);
+
+  if (detailsHidden) {
+    const loginLink = document.createElement("a");
+    loginLink.href = "/login";
+    loginLink.textContent = "Log in to view more details";
+    partnerDetails.appendChild(loginLink);
+  }
 }
 
 async function prepareLocalMedia() {
@@ -283,8 +349,10 @@ microphoneButton.addEventListener("click", () => {
 });
 
 socket.on("paired", async data => {
+  if (!isPaired) playSound("join");
   isSearching = false;
   isPaired = true;
+  showPartnerDetails(data);
   reportControls.setRoomId(data?.roomId, socket.id, socket.connectionId);
   updateStartButton();
   setStatus(data?.partner?.nick

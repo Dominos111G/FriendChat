@@ -1,10 +1,13 @@
 .videos {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 20px;
 }
 .video {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 40%;
   height: auto;
   border-radius: 4px;
@@ -16,18 +19,94 @@ video {
   width: 80%;
   height: auto;
   aspect-ratio: 16 / 9;
+  border-radius: 8px;
   object-fit: cover;
   background-color: var(--dark-panels);
+  margin: 0 auto;
 }
 #localVideo {
   color: var(--dark-color);
   background-color: var(--dark-panels);
-  margin-left: 10px;
 }
 #remoteVideo {
   color: var(--dark-color);
   background-color: var(--dark-panels);
-  margin-right: 10px;
+}
+.partner-details {
+  box-sizing: border-box;
+  width: 80%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #000;
+  border-radius: 8px;
+  background-color: var(--dark-panels);
+  text-align: left;
+}
+.partner-details h4 {
+  margin: 0 0 8px;
+}
+.partner-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.partner-detail-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--dark-hover);
+  border-radius: 6px;
+  text-align: center;
+}
+.partner-detail-label {
+  font-weight: bold;
+}
+.partner-detail-value {
+  overflow-wrap: anywhere;
+}
+.hiddenPartnerDetail {
+  filter: blur(4px);
+  user-select: none;
+}
+.partner-details > a {
+  display: inline-block;
+  margin-top: 10px;
+}
+.video-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 80%;
+  margin-top: 10px;
+}
+.video-controls button {
+  margin: 0;
+}
+#videoStatus {
+  width: 80%;
+  margin: 10px 0;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .videos {
+    flex-direction: column;
+    align-items: center;
+  }
+  .video {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .videos > .video:nth-child(2) {
+    order: -1;
+  }
 }
 button {
     background-color: var(--dark-buttons);
