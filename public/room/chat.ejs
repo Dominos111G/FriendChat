@@ -39,11 +39,29 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/moment@2.31.0/min/moment-with-locales.min.js"></script>
-  <script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module">
     moment.locale(navigator.language || "en");
     document.documentElement.lang = moment.locale();
+    import { initSocket } from "/js/socket.js";
+    import { initReportControls } from "/js/report.js";
+
+    const socket = initSocket();
+    const reportControls = initReportControls();
+    const startBtn = document.getElementById("StartButton");
+    const messageBox = document.getElementById("MessageBox");
+    const sendBtn = document.getElementById("SendMessageButton");
+    const chatStatus = document.getElementById("chatStatus");
+    let isChatStarted = false;
+    let searchAnimationInterval = null;
     let partnerName = null;
     let partnerLoggedIn = false;
+    let lastMessages = {
+      "local": [],
+      "partner": [],
+      "server": "",
+    }
+
     let autoScroll = true;
     const chatBox = document.getElementById("chatBox");
 
@@ -57,8 +75,15 @@
     });
     
     function chat(message, type){
-      const chatBox = document.getElementById("chatBox");
-      if(chatBox){
+      if (type == "server") {
+        if (lastMessages.server == message) {
+            return;
+        }
+        lastMessages.server = message;
+      } else {
+        lastMessages.server = "";
+      }
+      if (chatBox) {
         const frendlyName = type == "server" ? "" : type == "client" ? "You: " : type === "partner" ? partnerName ? `${partnerName}: ` : "Guest: " : type + ": ";
         const divElement = document.createElement("div");
         divElement.classList.add('messageDiv');
@@ -100,22 +125,8 @@
           default:
             usernameElement.style.color = "red";  
         }
+      }
     }
-  }
-  </script>
-  <script src="/socket.io/socket.io.js"></script>
-  <script type="module">
-    import { initSocket } from "/js/socket.js";
-    import { initReportControls } from "/js/report.js";
-
-    const socket = initSocket();
-    const reportControls = initReportControls();
-    const startBtn = document.getElementById("StartButton");
-    const messageBox = document.getElementById("MessageBox");
-    const sendBtn = document.getElementById("SendMessageButton");
-    const chatStatus = document.getElementById("chatStatus");
-    let isChatStarted = false;
-    let searchAnimationInterval = null;
 
     function stopSearchAnimation() {
         if (searchAnimationInterval !== null) {
@@ -163,9 +174,16 @@
             console.log("Recived empty data!");
             return;
         }
-        playSound("message");
         const sender = data.sender;
         const message = data.message;
+        if (lastMessages.partner.includes(message)) {
+            return;
+        }
+        lastMessages.partner.push(message);
+        if (lastMessages.partner.length > 3) {
+            lastMessages.partner.splice(0,1);
+        }
+        playSound("message");
         console.log(`${sender}: ${message}`);
         chat(message, sender);
     });
@@ -232,6 +250,15 @@
         console.log("Started chat successfully");
     }
     function send(message) {
+        if (lastMessages.local.includes(message)) {
+            messageBox.value = "";
+            chat("Same massage were sent a while ago.", "server");
+            return;
+        }
+        lastMessages.local.push(message);
+        if (lastMessages.local.length > 3) {
+            lastMessages.local.splice(0,1);
+        }
         socket.timeout(5000).emit("message", { message }, (error, response) => {
           if (error) {
             chat("Message not sent: the server did not respond. Please try again.", "server");
@@ -258,11 +285,19 @@
 
     if (sendBtn && messageBox) {
       sendBtn.addEventListener("click", (e) => {
+        sendBtn.disabled = true;
+        setTimeout(() => {
+          sendBtn.disabled = false;
+        }, 500);
         send(messageBox.value);
       });
     }
     if (startBtn) {
       startBtn.addEventListener("click", (e) => {
+        startBtn.disabled = true;
+        setTimeout(() => {
+          startBtn.disabled = false;
+        }, 500);
         if(isChatStarted){
           leave();
           startBtn.textContent = "New Chat";
@@ -305,26 +340,6 @@
       sendBtn.disabled = true;
       messageBox.disabled = true;
     }    
-    function getSoundStatus(defaultValue = true) {
-      const value = `; ${document.cookie}`;
-      const parts = value.split(`; SoundStatus=`);
-      
-      if (parts.length === 2) {
-        const cookieVal = parts.pop().split(';').shift();
-        return cookieVal === 'true';
-      }
-      
-      return defaultValue;
-    }
-    function setSoundStatus(isEnabled) {
-      const days = 30;
-      const date = new Date();
-      date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-      const expires = `expires=${date.toUTCString()}`;
-      
-      // path=/ sprawia, że ciasteczko działa na wszystkich podstronach serwisu
-      document.cookie = `SoundStatus=${isEnabled}; ${expires}; path=/; SameSite=Lax`;
-    }
     let volume_status = getSoundStatus();
     document.getElementById("volume").onclick = function(){
       const volume = document.getElementById("volume");
