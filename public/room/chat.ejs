@@ -44,6 +44,18 @@
     document.documentElement.lang = moment.locale();
     let partnerName = null;
     let partnerLoggedIn = false;
+    let autoScroll = true;
+    const chatBox = document.getElementById("chatBox");
+
+    chatBox.addEventListener("scroll", () => {
+      const distanceFromBottom =
+        chatBox.scrollHeight -
+        chatBox.scrollTop -
+        chatBox.clientHeight;
+
+      autoScroll = distanceFromBottom < 50;
+    });
+    
     function chat(message, type){
       const chatBox = document.getElementById("chatBox");
       if(chatBox){
@@ -65,6 +77,12 @@
         divElement.appendChild(messageElement);
         divElement.appendChild(timeTooltip);
         chatBox.appendChild(divElement);
+        if (autoScroll) {
+            chatBox.scrollTo({
+                top: chatBox.scrollHeight,
+                behavior: "smooth"
+            });
+        }
         switch(type){
           case "client":
             usernameElement.style.color = "green";

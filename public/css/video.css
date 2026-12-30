@@ -108,14 +108,43 @@ video {
     order: -1;
   }
 }
-button {
+#StartButton, #MicrophoneButton, #ReportButton, #submitBtn, #cancelReport{
     background-color: var(--dark-buttons);
     color: white;
     padding: 5px;
     margin: 5px;
     border-radius: 5px;
-    border: 1px solid black;
+    border: 1px solid grey;
 }
-button:hover{
+#StartButton:hover, #MicrophoneButton:hover, #ReportButton:hover, #submitBtn:hover, #cancelReport:hover{
     background-color: var(--dark-hover);
+}
+dialog{
+  color: var(--dark-color);
+  background-color: var(--dark-panels);
+  border-radius: 25px;
+  border: 2px solid #d6d6d6;
+}
+dialog::backdrop{
+    filter: blur(100%);
+}
+textarea{
+  width: 80%;      
+  resize: none;        
+  field-sizing: content;
+  padding: 10px;
+  border: 1px solid black;
+  border-radius: 10px;
+}
+select{
+  text-align: center;
+  background-color: aliceblue;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border: 1px solid black;
+  height: 25px;
+}
+a{
+  color: #1558a6;
+  text-decoration: underline;
 }

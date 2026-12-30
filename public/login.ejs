@@ -13,39 +13,43 @@
 <body>
     <%- include('elements/header.ejs') %><br>
     <div class="shadow">
-        <h2>Log in to our system</h2>
-        <form id="loginForm">
-            <label for="username">Username:</label><br>
-            <input type="text" id="username" name="username" required><br>
-        
-            <label for="password">Password:</label><br>
-            <input type="password" id="password" name="password" required><br>
+        <div class="log"> 
+            <h2>Log in to our system</h2><br>
+            <form id="loginForm">
+                <label for="username">Username:</label><br>
+                <input type="text" id="username" name="username" required><br>
+            
+                <label for="password">Password:</label><br>
+                <input type="password" id="password" name="password" required><br>
 
-            <label for="remember">Remember:</label>
-            <input type="checkbox" name="remember" id="remember"><br>
+                <label for="remember">Remember:</label>
+                <input type="checkbox" name="remember" id="remember"><br>
 
-            <a href="/forgot-password">Forgot password?</a><br>
-            <button type="submit" id="login_button" name="login_button">Sign in</button><br>
-        </form>
-        
-        <h2>Register to our system</h2>
-        <form id="registerForm">
-            <label for="reg_name">Username:</label><br>
-            <input type="text" id="reg_name" name="reg_name" required><br>
+                <a href="/forgot-password">Forgot password?</a><br>
+                <button type="submit" id="login_button" name="login_button">Sign in</button><br>
+            </form>
+        </div>
 
-            <label for="reg_email">Email:</label><br>
-            <input type="email" name="reg_email" id="reg_email" required><br>
+        <div class="reg">
+            <h2>Register to our system</h2><br>
+            <form id="registerForm">
+                <label for="reg_name">Username:</label><br>
+                <input type="text" id="reg_name" name="reg_name" required><br>
 
-            <label for="reg_password">Password:</label><br>
-            <input type="password" id="reg_password" name="reg_password" required><br>
+                <label for="reg_email">Email:</label><br>
+                <input type="email" name="reg_email" id="reg_email" required><br>
 
-            <label for="reg_confirmPassword">Confirm password:</label><br>
-            <input type="password" id="reg_confirmPassword" name="reg_confirmPassword" required><br>
+                <label for="reg_password">Password:</label><br>
+                <input type="password" id="reg_password" name="reg_password" required><br>
 
-            <label for="reg_age">Birth date:</label><br>
-            <input type="date" id="reg_age" name="reg_age" min="1900-01-01" max="2026-12-31" required><br>
-            <button type="submit" id="reg_button" name="reg_button">Sign up</button>
-        </form>
+                <label for="reg_confirmPassword">Confirm password:</label><br>
+                <input type="password" id="reg_confirmPassword" name="reg_confirmPassword" required><br>
+
+                <label for="reg_age">Birth date:</label><br>
+                <input type="date" id="reg_age" name="reg_age" min="1900-01-01" max="2026-12-31" required><br>
+                <button type="submit" id="reg_button" name="reg_button">Sign up</button>
+            </form>
+        </div>
     </div>
     <%- include('elements/footer.ejs') %>
     <script>
