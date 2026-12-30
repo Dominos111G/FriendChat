@@ -11,17 +11,14 @@ header {
     padding: 10px 20px;             
     box-sizing: border-box;         
 }
-
 #site-name {
     font-size: large;
     font-weight: bold;
 }
-
 #header-buttons {
     display: flex;
     gap: 10px; 
 }
-
 #header-buttons button {
     background-color: var(--dark-buttons);
     color: White;              
@@ -32,7 +29,6 @@ header {
     display: flex;
     align-items: center;
 }
-
 #header-buttons button:hover {
     background-color: var(--dark-hover); 
 }
