@@ -17,23 +17,59 @@
     <div class="report-panel">
       <div class="videos">
         <div class="video">
-          <h3>Your Video</h3>
-          <video id="localVideo" autoplay muted playsinline></video>
+          <h3 id="localVideoName"><%= user.username || "You" %></h3>
+          <video id="localVideo" autoplay muted playsinline disablePictureInPicture></video>
+          <div class="partner-details local-details">
+            <h4>Your details</h4>
+            <div class="partner-detail-grid">
+              <div class="partner-detail-card">
+                <span class="partner-detail-label">Gender</span>
+                <span class="partner-detail-value"><%= user.gender || '...' %></span>
+              </div>
+              <div class="partner-detail-card">
+                <span class="partner-detail-label">Age</span>
+                <span class="partner-detail-value"><%= user.age || '...' %></span>
+              </div>
+              <div class="partner-detail-card">
+                <span class="partner-detail-label">Country</span>
+                <span class="partner-detail-value"><%= user.country || '...' %></span>
+              </div>
+            </div>
+          </div>
+          <div class="video-controls">
+            <button id="StartButton" type="button">Turn On Camera</button>
+            <button id="MicrophoneButton" type="button" disabled>Mute microphone</button>
+            <button id="ReportButton" type="button" aria-label="Report partner" title="Report partner" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
+                <path d="M5,21V4h9l0.4,2H20V16H13l-0.4-2H7v7H5Zm7.5-11Zm2.15,4H18V8H12.75l-0.4-2H7v6h7.25l0.4,2Z"/>
+              </svg>
+            </button>
+          </div>
+          <p id="videoStatus" role="status" aria-live="polite">Checking camera and microphone access...</p>
         </div>
         <div class="video">
-          <h3>Guest Video</h3>
-          <video id="remoteVideo" autoplay playsinline></video>
+          <h3 id="remoteVideoName">Guest Video</h3>
+          <video id="remoteVideo" autoplay playsinline disablePictureInPicture></video>
+          <div id="partnerDetails" class="partner-details">
+            <h4>Partner details</h4>
+            <div class="partner-detail-grid">
+              <div class="partner-detail-card">
+                <span class="partner-detail-label">Gender</span>
+                <span class="partner-detail-value">...</span>
+              </div>
+              <div class="partner-detail-card">
+                <span class="partner-detail-label">Age</span>
+                <span class="partner-detail-value">...</span>
+              </div>
+              <div class="partner-detail-card">
+                <span class="partner-detail-label">Country</span>
+                <span class="partner-detail-value">...</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <p id="videoStatus" role="status" aria-live="polite">Start a chat to connect with someone.</p>
-    <button id="StartButton" type="button">New Chat</button>
-    <button id="MicrophoneButton" type="button" disabled>Mute microphone</button>
-    <button id="ReportButton" type="button" aria-label="Report partner" title="Report partner" disabled>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
-        <path d="M5,21V4h9l0.4,2H20V16H13l-0.4-2H7v7H5Zm7.5-11Zm2.15,4H18V8H12.75l-0.4-2H7v6h7.25l0.4,2Z"/>
-      </svg>
-    </button>
     <%- include('../elements/report-dialog.ejs') %>
   </main>
   <script>

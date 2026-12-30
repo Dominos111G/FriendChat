@@ -8,6 +8,8 @@ const remoteVideo = document.getElementById("remoteVideo");
 const statusMessage = document.getElementById("videoStatus");
 const startButton = document.getElementById("StartButton");
 const microphoneButton = document.getElementById("MicrophoneButton");
+const remoteVideoName = document.getElementById("remoteVideoName");
+const partnerDetails = document.getElementById("partnerDetails");
 
 const peerConfiguration = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
@@ -18,6 +20,7 @@ let peerConnection = null;
 let pendingCandidates = [];
 let isSearching = false;
 let isPaired = false;
+let mediaRequest = null;
 
 function setStatus(message) {
   statusMessage.textContent = message;
@@ -32,7 +35,20 @@ function updateMediaButtons() {
 }
 
 function updateStartButton() {
-  startButton.textContent = isSearching ? "Cancel search" : isPaired ? "Leave Chat" : "New Chat";
+  startButton.textContent = isSearching
+    ? "Cancel search"
+    : isPaired
+      ? "Leave Chat"
+      : hasRequiredMedia()
+        ? "New Chat"
+        : "Turn On Camera";
+}
+
+function hasRequiredMedia() {
+  const hasLiveTrack = kind => localStream?.getTracks().some(track =>
+    track.kind === kind && track.readyState === "live"
+  );
+  return Boolean(hasLiveTrack("video") && hasLiveTrack("audio"));
 }
 
 function closePeerConnection() {
@@ -46,24 +62,138 @@ function closePeerConnection() {
   pendingCandidates = [];
 }
 
-function stopMedia() {
+function clearRemoteMedia() {
   closePeerConnection();
-  localStream?.getTracks().forEach(track => track.stop());
-  localStream = null;
-  localVideo.srcObject = null;
   remoteVideo.srcObject = null;
   updateMediaButtons();
 }
 
 function endChat(notifyServer = true) {
+  const wasActive = isSearching || isPaired;
   if (notifyServer && socket.connected) {
     socket.emit("leave");
   }
   isSearching = false;
   isPaired = false;
   reportControls.setRoomId(null);
-  stopMedia();
+  clearRemoteMedia();
+  clearPartnerDetails();
+  if (wasActive) playSound("leave");
   updateStartButton();
+}
+
+function displayValue(value) {
+  const text = value == null ? "" : String(value).trim();
+  return text && text !== "-" ? text : "-";
+}
+
+function createPartnerDetailsGrid(values, detailsHidden = false) {
+  const detailsGrid = document.createElement("div");
+  detailsGrid.className = "partner-detail-grid";
+  for (const [label, value] of values) {
+    const card = document.createElement("div");
+    card.className = "partner-detail-card";
+    const labelElement = document.createElement("span");
+    labelElement.className = "partner-detail-label";
+    labelElement.textContent = label;
+    const valueElement = document.createElement("span");
+    valueElement.className = "partner-detail-value";
+    valueElement.textContent = detailsHidden ? "[hidden]" : value;
+    if (detailsHidden) valueElement.classList.add("hiddenPartnerDetail");
+    card.append(labelElement, valueElement);
+    detailsGrid.appendChild(card);
+  }
+  return detailsGrid;
+}
+
+function renderPartnerDetails(title, values, detailsHidden = false) {
+  partnerDetails.replaceChildren();
+  const heading = document.createElement("h4");
+  heading.textContent = title;
+  partnerDetails.appendChild(heading);
+  partnerDetails.appendChild(createPartnerDetailsGrid(values, detailsHidden));
+  partnerDetails.hidden = false;
+}
+
+function clearPartnerDetails() {
+  remoteVideoName.textContent = "Guest Video";
+  renderPartnerDetails("Partner details", [
+    ["Gender", "..."],
+    ["Age", "..."],
+    ["Country", "..."]
+  ]);
+}
+
+function showPartnerDetails(data) {
+  const partner = data?.partner && typeof data.partner === "object" ? data.partner : {};
+  const detailsHidden = data?.detailsHidden === true;
+  const partnerName = displayValue(partner.nick);
+  remoteVideoName.textContent = partnerName === "-" ? "Guest" : partnerName;
+  renderPartnerDetails("Partner details", [
+    ["Gender", partner.gender],
+    ["Age", partner.age],
+    ["Country", partner.country]
+  ].map(([label, value]) => [label, displayValue(value)]), detailsHidden);
+
+  if (detailsHidden) {
+    const loginLink = document.createElement("a");
+    loginLink.href = "/login";
+    loginLink.textContent = "Log in to view more details";
+    partnerDetails.appendChild(loginLink);
+  }
+}
+
+async function prepareLocalMedia() {
+  if (hasRequiredMedia()) return true;
+  if (mediaRequest) return mediaRequest;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setStatus("Camera and microphone access requires a supported browser and a secure connection.");
+    updateStartButton();
+    return false;
+  }
+
+  mediaRequest = (async () => {
+    startButton.disabled = true;
+    setStatus("Allow camera and microphone access to preview your video.");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      const hasCamera = stream.getVideoTracks().some(track => track.readyState === "live");
+      const hasMicrophone = stream.getAudioTracks().some(track => track.readyState === "live");
+      if (!hasCamera || !hasMicrophone) {
+        stream.getTracks().forEach(track => track.stop());
+        setStatus("A working camera and microphone are required to start a video chat.");
+        return false;
+      }
+
+      localStream?.getTracks().forEach(track => track.stop());
+      localStream = stream;
+      localVideo.srcObject = localStream;
+      localStream.getTracks().forEach(track => {
+        track.addEventListener("ended", () => {
+          if (localStream !== stream) return;
+          updateMediaButtons();
+          updateStartButton();
+          setStatus("Camera or microphone access ended. Turn them on again to continue.");
+        });
+      });
+      localVideo.play().catch(() => {
+        setStatus("Your camera is ready. Press play to view your video.");
+      });
+      updateMediaButtons();
+      setStatus("Your camera preview is ready. Select New Chat to find someone.");
+      return true;
+    } catch (error) {
+      console.error("Could not access camera and microphone:", error);
+      setStatus(`Could not access the camera and microphone: ${error.message}`);
+      return false;
+    } finally {
+      mediaRequest = null;
+      startButton.disabled = false;
+      updateStartButton();
+    }
+  })();
+
+  return mediaRequest;
 }
 
 function signalPartner(eventName, data) {
@@ -171,38 +301,19 @@ startButton.addEventListener("click", async () => {
     return;
   }
 
+  if (!hasRequiredMedia()) {
+    await prepareLocalMedia();
+    return;
+  }
+
   if (!socket.connected) {
     setStatus("Not connected to the server. Please wait and try again.");
     return;
   }
-  if (!navigator.mediaDevices?.getUserMedia) {
-    setStatus("Camera and microphone access requires a supported browser and a secure connection.");
-    return;
-  }
 
   startButton.disabled = true;
-  startButton.textContent = "Requesting camera and microphone...";
-  setStatus("Allow camera and microphone access to start a video chat.");
-
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-    const hasCamera = stream.getVideoTracks().some(track => track.readyState === "live" && track.enabled);
-    const hasMicrophone = stream.getAudioTracks().some(track => track.readyState === "live");
-    if (!hasCamera || !hasMicrophone) {
-      stream.getTracks().forEach(track => track.stop());
-      setStatus("A working camera and microphone are required to start a video chat.");
-      return;
-    }
-
-    localStream = stream;
-    if (!socket.connected) {
-      stopMedia();
-      setStatus("Server connection lost. Please reconnect and try again.");
-      return;
-    }
-
-    localVideo.srcObject = localStream;
-    updateMediaButtons();
+    setStatus("Looking for someone to talk to...");
     const response = await new Promise((resolve, reject) => {
       socket.timeout(5000).emit("startVideo", { camera: true, microphone: true }, (error, result) => {
         if (error) {
@@ -213,17 +324,14 @@ startButton.addEventListener("click", async () => {
       });
     });
     if (!response?.success) {
-      stopMedia();
       setStatus(response?.message || "The server could not verify camera and microphone access.");
       return;
     }
 
     isSearching = true;
     updateStartButton();
-    setStatus("Looking for someone to talk to...");
   } catch (error) {
-    stopMedia();
-    console.error("Could not start video chat:", error);
+    console.error("Could not start video search:", error);
     setStatus(`Could not start searching: ${error.message}`);
   } finally {
     startButton.disabled = false;
@@ -241,8 +349,10 @@ microphoneButton.addEventListener("click", () => {
 });
 
 socket.on("paired", async data => {
+  if (!isPaired) playSound("join");
   isSearching = false;
   isPaired = true;
+  showPartnerDetails(data);
   reportControls.setRoomId(data?.roomId, socket.id, socket.connectionId);
   updateStartButton();
   setStatus(data?.partner?.nick
@@ -285,8 +395,12 @@ socket.on("disconnect", () => {
 
 socket.on("connect", () => {
   if (!isSearching && !isPaired) {
-    setStatus("Connected to the server. Start a chat to connect with someone.");
+    setStatus(hasRequiredMedia()
+      ? "Your camera preview is ready. Select New Chat to find someone."
+      : "Connected to the server. Turn on your camera to start a video chat.");
   }
 });
 
 updateMediaButtons();
+updateStartButton();
+prepareLocalMedia();

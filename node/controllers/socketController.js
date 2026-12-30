@@ -384,11 +384,15 @@ export function registerServerSocket(io){
       if (!user) {
         return respond({ success: false, message: 'User is no longer connected.' });
       }
+      if (user.status === 'Connected') {
+        return respond({ success: false, message: 'Leave the current chat before starting a new video search.' });
+      }
 
       user.mode = 'video';
-      const newStatus = user.status === 'Searching' ? 'Idle' : 'Searching';
-      changeUserStatus(connectionId, newStatus);
-      console.log(`Użytkownik ${connectionId} rozpoczął wyszukiwanie rozmowy wideo`);
+      if (user.status !== 'Searching') {
+        changeUserStatus(connectionId, 'Searching');
+        console.log(`Użytkownik ${connectionId} rozpoczął wyszukiwanie rozmowy wideo`);
+      }
       return respond({ success: true });
     });
     socket.on('message', async (data, callback) => {

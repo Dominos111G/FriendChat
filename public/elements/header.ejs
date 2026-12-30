@@ -18,6 +18,10 @@
             <button onclick="window.location.href='/login'">SIGN IN</button>
         <% } %>
     </div>
-    <p id="connected-users">Connected: <span id="connected-socket-count"><%= connectedUsers || 0 %></span>/<span id="online-visitor-count"><%= onlineVisitors || 0 %></span></p>
+    <p id="connected-users">
+        <!-- Live: <span id="connected-socket-count">0</span> -->
+        <!-- <span>|</span> -->
+        Online: <span id="online-visitor-count"><%= onlineVisitors || 0 %></span>
+    </p>
 </header>
 <script defer src="/js/presence.js"></script>

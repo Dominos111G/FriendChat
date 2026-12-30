@@ -50,8 +50,12 @@ async function sendHeartbeat() {
       throw new Error(result.message || "Could not update online presence.");
     }
 
-    connectedSocketCount.textContent = String(result.connected);
-    onlineVisitorCount.textContent = String(result.total);
+    if (connectedSocketCount) {
+      connectedSocketCount.textContent = String(result.connected);
+    }
+    if (onlineVisitorCount) {
+      onlineVisitorCount.textContent = String(result.total);
+    }
   } catch (error) {
     console.error("Could not update online presence:", error);
   }
