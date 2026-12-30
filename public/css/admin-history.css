@@ -1,0 +1,55 @@
+.history-page{
+  background-color: var(--dark-panels);
+  color: var(--dark-color);
+  width: 75%;
+  min-height: 600px;
+  height: auto;
+  text-align: center;
+  margin: 24px auto 110px;
+  border-radius: 25px;
+  border: 2px solid #d6d6d6;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+td {
+    vertical-align: top;
+    text-align: center;
+    padding: 10px;
+}
+a{
+  color: #1558a6;
+  text-decoration: underline;
+}
+#previousPage, #nextPage{
+  background-color: var(--dark-buttons);
+  color: var(--dark-color);
+  padding: 5px;
+  margin:5px;
+  border-radius: 5px;
+  border: 1px solid grey;
+}
+#previousPage:hover, #nextPage:hover{
+    background-color: var(--dark-hover);
+}#deleteButton{
+  margin: 5px;
+  background-color: darkred;
+  color: var(--dark-color);
+  border: 1px solid darkred;
+  border-radius: 5px;
+  padding: 5px;
+  cursor: pointer;
+}
+#messageButton{
+  margin: 5px;
+  background-color: darkblue;
+  color: var(--dark-color);
+  border: 1px solid darkblue;
+  border-radius: 5px;
+  padding: 5px;
+  cursor: pointer;
+}
+#messageButton, #deleteButton{
+    opacity: 0.8;
+}

@@ -15,7 +15,7 @@
   text-align: center;
   margin: 24px auto 110px;
   border-radius: 25px;
-  border: 2px solid black;
+  border: 2px solid #d6d6d6;
 }
 input{
     background-color: aliceblue;
@@ -26,69 +26,49 @@ input{
 label{
     font-weight: bolder;
 }
+#generatedPasswordDialog{
+  color: var(--dark-color);
+  background-color: var(--dark-panels);
+  border-radius: 25px;
+  border: 2px solid #d6d6d6;
+}
+#generatedPasswordDialog::backdrop{
+  filter: blur(100%);
+}
 #restoreBtn {
   margin: 2px;
   background-color: darkblue;
   color: var(--dark-color);
-  border: none;
-  padding: 5px 10px;
+  border: 1px solid darkblue;
+  border-radius: 5px;
+  padding: 5px;
   cursor: pointer;
 }
 #saveBtn {
   margin: 2px;
   background-color: darkgreen;
   color: var(--dark-color);
-  border: none;
-  padding: 5px 10px;
+  border: 1px solid darkgreen;
+  border-radius: 5px;
+  padding: 5px;
   cursor: pointer;
 }
 #archiveBtn {
   margin: 2px;
   background-color: darkred;
   color: var(--dark-color);
-  border: none;
-  padding: 5px 10px;
+  border: 1px solid darkred;
+  border-radius: 5px;
+  padding: 5px;
   cursor: pointer;
 }
-#nextPage {
+#nextPage, #previousPage, #copyIdBtn, #closePasswordDialog, #copyGeneratedPassword{
   background-color: var(--dark-buttons);
   color: white;
   padding: 5px;
   margin:5px;
   border-radius: 5px;
-  border: 1px solid black;
-}
-#previousPage {
-  background-color: var(--dark-buttons);
-  color: white;
-  padding: 5px;
-  margin:5px;
-  border-radius: 5px;
-  border: 1px solid black;
-}
-#copyIdBtn {
-  background-color: var(--dark-buttons);
-  color: white;
-  padding: 5px;
-  margin:5px;
-  border-radius: 5px;
-  border: 1px solid black;
-}
-#closePasswordDialog {
-  background-color: var(--dark-buttons);
-  color: white;
-  padding: 5px;
-  margin:5px;
-  border-radius: 5px;
-  border: 1px solid black;
-}
-#copyGeneratedPassword{
-  background-color: var(--dark-buttons);
-  color: white;
-  padding: 5px;
-  margin:5px;
-  border-radius: 5px;
-  border: 1px solid black;
+  border: 1px solid grey;
 }
 #restoreBtn:hover, #saveBtn:hover, #archiveBtn:hover {
   opacity: 0.8;
