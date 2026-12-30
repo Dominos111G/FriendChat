@@ -18,7 +18,7 @@ label{
     display: flex;
     justify-content: center;
     gap: 0;
-    margin: 60px auto;
+    margin: auto;
     padding: 40px;
     box-sizing: border-box;
 }
@@ -33,6 +33,10 @@ label{
 }
 .reg {
     padding-left: 30px;
+}
+a{
+  color: #1558a6;
+  text-decoration: underline;
 }
 #login_button, #reg_button{
     background-color: var(--dark-buttons);

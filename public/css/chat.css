@@ -2,13 +2,11 @@ main {
     margin-top: 24px;
     margin-left: 15%;
     margin-right: 15%;
-
 }
 #chatBox{
     background-color: var(--dark-panels);
     height: 600px;
     max-height: 400px;
-    height: 400px;
     overflow-y: auto;
     width: calc(100% - 20px);
     text-align: left;
