@@ -94,30 +94,19 @@ video {
   margin: 10px 0;
   text-align: center;
 }
-@media (max-width: 700px) {
-  .videos {
-    flex-direction: column;
-    align-items: center;
-  }
-  .video {
-    width: 100%;
-  }
-}
-@media (max-width: 700px) and (orientation: portrait) {
-  .videos > .video:nth-child(2) {
-    order: -1;
-  }
-}
 #StartButton, #MicrophoneButton, #ReportButton, #submitBtn, #cancelReport{
-    background-color: var(--dark-buttons);
-    color: white;
-    padding: 5px;
-    margin: 5px;
-    border-radius: 5px;
-    border: 1px solid grey;
+  background-color: var(--dark-buttons);
+  color: white;
+  padding: 5px;
+  margin: 5px;
+  border-radius: 5px;
+  border: 1px solid grey;
+}
+#StartButton, #MicrophoneButton, #ReportButton{
+  height: 3px;
 }
 #StartButton:hover, #MicrophoneButton:hover, #ReportButton:hover, #submitBtn:hover, #cancelReport:hover{
-    background-color: var(--dark-hover);
+  background-color: var(--dark-hover);
 }
 dialog{
   color: var(--dark-color);
@@ -147,4 +136,18 @@ select{
 a{
   color: #1558a6;
   text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .videos {
+    flex-direction: column;
+    align-items: center;
+  }
+  .video {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .videos > .video:nth-child(2) {
+    order: -1;
+  }
 }

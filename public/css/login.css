@@ -21,6 +21,7 @@ label{
     margin: auto;
     padding: 40px;
     box-sizing: border-box;
+    position: relative;
 }
 .log, .reg {
     flex: 1;
@@ -48,6 +49,50 @@ a{
 }
 #login_button:hover, #reg_button:hover{
     background-color: var(--dark-hover);
+}
+/* question mark - requirements */
+.help-container {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+}
+#que_mark{
+    color: var(--dark-color);
+    background-color: var(--dark-buttons);
+    cursor: pointer;
+    transition: 0.2s;
+    border-radius: 30px;
+    border: 1px solid grey;
+    display: flex;
+    padding: 5px;
+}
+#que_mark:hover{
+    background-color: var(--dark-hover);
+}
+.tooltip{
+    position: absolute;
+    bottom: 45px;
+    right: 0;
+    width: 230px;
+    padding: 15px;
+    color: var(--dark-color);
+    background-color: var(--dark-buttons);
+    border: 1px solid #555;
+    border-radius: 5px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: 0.25s;
+    text-align: center;
+    z-index: 10;
+}
+.tooltip li{
+    text-align: left;
+}
+.help-container:hover .tooltip{
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 @media screen and (max-width: 800px){
     .shadow{
