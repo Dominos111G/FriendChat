@@ -84,6 +84,7 @@ wymaga osobnej konfiguracji adresu Socket.IO i CORS.
 
 ## PACZKI NPM
 - bcryptjs@3.0.3
+- cors@2.8.6
 - dotenv@17.4.2
 - ejs@6.0.1
 - express-session@1.19.0
