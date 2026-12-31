@@ -105,8 +105,7 @@ export async function createReportRecord(chat, reporterConnectionId, input) {
 export function getReportHelper(req, res) {
   return res.status(200).json({
     types: reportTypes,
-    reasons: reportTypes,
-    reportedObjectTypes: ['chat', 'message', 'user']
+    reasons: reportTypes
   });
 }
 
