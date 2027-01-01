@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 40%;
+  width: 48%;
   height: auto;
   border-radius: 4px;
   margin-bottom: 10px;
@@ -16,13 +16,40 @@
 }
 video {
   display: block;
-  width: 80%;
+  width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   object-fit: cover;
   background-color: var(--dark-panels);
   margin: 0 auto;
+}
+.local-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.local-video-frame video {
+  height: 100%;
+}
+.microphone-muted-indicator {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+.microphone-muted-indicator[hidden] {
+  display: none;
+}
+.microphone-muted-indicator svg {
+  width: 24px;
+  height: 24px;
 }
 #localVideo {
   color: var(--dark-color);
@@ -34,7 +61,7 @@ video {
 }
 .partner-details {
   box-sizing: border-box;
-  width: 80%;
+  width: 100%;
   margin-top: 10px;
   padding: 12px;
   border: 1px solid #000;
@@ -83,18 +110,18 @@ video {
   justify-content: center;
   align-items: center;
   gap: 5px;
-  width: 80%;
+  width: 100%;
   margin-top: 10px;
 }
 .video-controls button {
   margin: 0;
 }
 #videoStatus {
-  width: 80%;
+  width: 100%;
   margin: 10px 0;
   text-align: center;
 }
-#StartButton, #MicrophoneButton, #ReportButton, #submitBtn, #cancelReport{
+#StartButton, #MicrophoneButton, #NotificationSoundButton, #ReportButton, #submitBtn, #cancelReport{
   background-color: var(--dark-buttons);
   color: white;
   padding: 5px;
@@ -102,10 +129,11 @@ video {
   border-radius: 5px;
   border: 1px solid grey;
 }
-#StartButton, #MicrophoneButton, #ReportButton{
-  height: 3px;
+#StartButton, #MicrophoneButton, #NotificationSoundButton, #ReportButton{
+  min-height: 40px;
+  height: auto;
 }
-#StartButton:hover, #MicrophoneButton:hover, #ReportButton:hover, #submitBtn:hover, #cancelReport:hover{
+#StartButton:hover, #MicrophoneButton:hover, #NotificationSoundButton:hover, #ReportButton:hover, #submitBtn:hover, #cancelReport:hover{
   background-color: var(--dark-hover);
 }
 dialog{
@@ -149,5 +177,35 @@ a{
 @media (max-width: 700px) and (orientation: portrait) {
   .videos > .video:nth-child(2) {
     order: -1;
+  }
+}
+
+@media (max-width: 800px) {
+  main {
+    width: calc(100% - 32px);
+    margin: 20px auto 32px;
+  }
+
+  .partner-detail-grid {
+    gap: 6px;
+  }
+
+  .partner-detail-card {
+    padding: 8px 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    width: calc(100% - 24px);
+    margin-top: 12px;
+  }
+
+  .partner-details {
+    padding: 10px;
+  }
+
+  .video-controls button {
+    min-height: 40px;
   }
 }

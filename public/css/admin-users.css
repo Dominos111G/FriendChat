@@ -89,3 +89,34 @@ a{
   color: #1558a6;
   text-decoration: underline;
 }
+
+@media (max-width: 1100px) {
+  .panel-admin {
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    margin: 20px auto 64px;
+  }
+
+  .panel-admin article {
+    padding: 16px;
+  }
+
+  .panel-admin table {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 480px) {
+  .panel-admin {
+    width: calc(100% - 20px);
+    border-radius: 16px;
+  }
+
+  .panel-admin article {
+    padding: 12px;
+  }
+
+  #generatedPasswordDialog {
+    max-width: calc(100% - 24px);
+  }
+}

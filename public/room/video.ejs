@@ -18,7 +18,10 @@
       <div class="videos">
         <div class="video">
           <h3 id="localVideoName"><%= user.username || "You" %></h3>
-          <video id="localVideo" autoplay muted playsinline disablePictureInPicture></video>
+          <div class="local-video-frame">
+            <video id="localVideo" autoplay muted playsinline disablePictureInPicture></video>
+            <span id="microphoneMutedIndicator" class="microphone-muted-indicator" role="img" aria-label="Microphone muted" title="Microphone muted" hidden></span>
+          </div>
           <div class="partner-details local-details">
             <h4>Your details</h4>
             <div class="partner-detail-grid">
@@ -38,7 +41,12 @@
           </div>
           <div class="video-controls">
             <button id="StartButton" type="button">Turn On Camera</button>
-            <button id="MicrophoneButton" type="button" disabled>Mute microphone</button>
+            <button id="MicrophoneButton" type="button" aria-label="Mute microphone" title="Mute microphone" disabled></button>
+            <button id="NotificationSoundButton" type="button" aria-label="Mute notification sounds" title="Mute notification sounds" aria-pressed="false">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" aria-hidden="true">
+                <path d="M14,20.73V18.68q2.25-0.65 3.63-2.5T19,11.98t-1.38-4.2Q16.25,5.93 14,5.27V3.22q3.1,0.7 5.05,3.14T21,11.98t-1.95,5.61T14,20.73ZM3,15V9H7l5-5V20L7,15H3Zm11,1V7.95Q15.18,8.5 15.84,9.6T16.5,12q0,1.27-0.66,2.36T14,16ZM10,8.85L7.85,11H5v2H7.85L10,15.15V8.85ZM7.5,12Z"/>
+              </svg>
+            </button>
             <button id="ReportButton" type="button" aria-label="Report partner" title="Report partner" disabled>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3">
                 <path d="M5,21V4h9l0.4,2H20V16H13l-0.4-2H7v7H5Zm7.5-11Zm2.15,4H18V8H12.75l-0.4-2H7v6h7.25l0.4,2Z"/>

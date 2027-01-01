@@ -68,7 +68,7 @@ form {
 #change-password:hover, #open-delete-account:hover, #change-email:hover, #change-name:hover, #change-country:hover{
     background-color: var(--dark-hover);
 }
-@media screen and (max-width: 800px){
+@media screen and (max-width: 1100px){
     dl{ 
         grid-template-columns: 1fr; 
         gap: 2px;
@@ -76,12 +76,20 @@ form {
     dd{ 
         margin-bottom: 10px; 
     } 
-    #panel {
+    .panel {
         height: auto;
-        width: 90%;
-        margin: 5%;
+        width: calc(100% - 32px);
+        margin: 24px auto 64px;
+        padding: 12px;
     }
-    #chat, #video {
-        width: 80%;
+    table, tbody, tr, td {
+        display: block;
+        width: 100%;
+    }
+    td {
+        padding: 10px 4px;
+    }
+    input {
+        max-width: 100%;
     }
 }

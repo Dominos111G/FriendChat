@@ -82,3 +82,35 @@ dialog{
 dialog::backdrop{
     filter: blur(100%);
 }
+
+@media (max-width: 1100px) {
+  .report-admin {
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    margin: 20px auto 64px;
+  }
+
+  .report-admin article {
+    padding: 16px;
+  }
+
+  .report-admin table {
+    min-width: 760px;
+  }
+
+  dialog pre {
+    max-width: calc(100vw - 48px);
+    overflow: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .report-admin {
+    width: calc(100% - 20px);
+    border-radius: 16px;
+  }
+
+  .report-admin article {
+    padding: 12px;
+  }
+}

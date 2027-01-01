@@ -8,6 +8,8 @@ const remoteVideo = document.getElementById("remoteVideo");
 const statusMessage = document.getElementById("videoStatus");
 const startButton = document.getElementById("StartButton");
 const microphoneButton = document.getElementById("MicrophoneButton");
+const microphoneMutedIndicator = document.getElementById("microphoneMutedIndicator");
+const notificationSoundButton = document.getElementById("NotificationSoundButton");
 const remoteVideoName = document.getElementById("remoteVideoName");
 const partnerDetails = document.getElementById("partnerDetails");
 
@@ -23,6 +25,12 @@ let pendingCandidates = [];
 let isSearching = false;
 let isPaired = false;
 let mediaRequest = null;
+let areNotificationSoundsEnabled = getSoundStatus();
+
+const microphoneOnIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" aria-hidden="true"><path d="M9.88,13.13Q9,12.25 9,11V5Q9,3.75 9.88,2.88T12,2t2.13,0.88T15,5v6q0,1.25-0.88,2.13T12,14T9.88,13.13ZM12,8ZM11,21V17.93Q8.4,17.58 6.7,15.6T5,11H7q0,2.07 1.46,3.54T12,16t3.54-1.46T17,11h2q0,2.63-1.7,4.6T13,17.93V21H11Zm1.71-9.29Q13,11.43 13,11V5q0-0.43-0.29-0.71T12,4T11.29,4.29T11,5v6q0,0.42 0.29,0.71T12,12t0.71-0.29Z"/></svg>';
+const microphoneOffIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" aria-hidden="true"><path d="M17.75,14.95L16.3,13.5q0.35-0.58 0.52-1.2T17,11h2q0,1.1-0.32,2.09q-0.32,0.99-0.93,1.86ZM12,9.15Zm2.8,2.8L13,10.15V5q0-0.43-0.29-0.71T12,4T11.29,4.29T11,5V8.15l-2-2V5Q9,3.75 9.88,2.88T12,2t2.13,0.88T15,5v6q0,0.27-0.06,0.5T14.8,11.95ZM11,21V17.93Q8.4,17.58 6.7,15.6T5,11H7q0,2.07 1.44,3.54T12,16q0.85,0 1.61-0.26Q14.38,15.48 15,15l1.43,1.43Q15.7,17 14.84,17.4T13,17.93V21H11Zm8.8,1.6L1.4,4.2L2.8,2.8L21.2,21.2l-1.4,1.4Z"/></svg>';
+const audioOnIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" aria-hidden="true"><path d="M14,20.73V18.68q2.25-0.65 3.63-2.5T19,11.98t-1.38-4.2Q16.25,5.93 14,5.27V3.22q3.1,0.7 5.05,3.14T21,11.98t-1.95,5.61T14,20.73ZM3,15V9H7l5-5V20L7,15H3Zm11,1V7.95Q15.18,8.5 15.84,9.6T16.5,12q0,1.27-0.66,2.36T14,16ZM10,8.85L7.85,11H5v2H7.85L10,15.15V8.85ZM7.5,12Z"/></svg>';
+const audioOffIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" aria-hidden="true"><path d="M19.8,22.6l-3.02-3.03q-0.63,0.4-1.33,0.69T14,20.73V18.68q0.35-0.13 0.69-0.25q0.34-0.13 0.64-0.3L12,14.8V20L7,15H3V9H6.2L1.4,4.2L2.8,2.8L21.2,21.2l-1.4,1.4Zm-0.2-5.8l-1.45-1.45q0.42-0.78 0.64-1.63T19,11.98q0-2.35-1.38-4.2Q16.25,5.93 14,5.27V3.22q3.1,0.7 5.05,3.14T21,11.98q0,1.32-0.36,2.55T19.6,16.8Zm-3.35-3.35L14,11.2V7.95Q15.18,8.5 15.84,9.6T16.5,12q0,0.38-0.06,0.74t-0.19,0.71ZM12,9.2L9.4,6.6L12,4V9.2Zm-2,5.95V12.8L8.2,11H5v2H7.85L10,15.15ZM9.1,11.9Z"/></svg>';
 let connectionTimeout = null;
 
 function setStatus(message) {
@@ -30,11 +38,27 @@ function setStatus(message) {
 }
 
 function updateMediaButtons() {
-  const hasAudio = Boolean(localStream?.getAudioTracks().length);
+  const audioTracks = localStream?.getAudioTracks() || [];
+  const hasAudio = audioTracks.some(track => track.readyState === "live");
+  const microphoneMuted = hasAudio && !audioTracks.some(track => track.enabled && track.readyState === "live");
   microphoneButton.disabled = !hasAudio;
-  microphoneButton.textContent = localStream?.getAudioTracks().some(track => track.enabled)
-    ? "Mute microphone"
-    : "Unmute microphone";
+  microphoneButton.innerHTML = microphoneMuted ? microphoneOffIcon : microphoneOnIcon;
+  microphoneButton.setAttribute("aria-label", microphoneMuted ? "Unmute microphone" : "Mute microphone");
+  microphoneButton.title = microphoneMuted ? "Unmute microphone" : "Mute microphone";
+  microphoneButton.setAttribute("aria-pressed", String(microphoneMuted));
+  microphoneMutedIndicator.innerHTML = microphoneOffIcon;
+  microphoneMutedIndicator.hidden = !microphoneMuted;
+}
+
+function updateNotificationSoundButton() {
+  notificationSoundButton.innerHTML = areNotificationSoundsEnabled ? audioOnIcon : audioOffIcon;
+  notificationSoundButton.setAttribute("aria-label", areNotificationSoundsEnabled
+    ? "Mute notification sounds"
+    : "Enable notification sounds");
+  notificationSoundButton.title = areNotificationSoundsEnabled
+    ? "Mute notification sounds"
+    : "Enable notification sounds";
+  notificationSoundButton.setAttribute("aria-pressed", String(!areNotificationSoundsEnabled));
 }
 
 function updateStartButton() {
@@ -375,6 +399,13 @@ microphoneButton.addEventListener("click", () => {
   updateMediaButtons();
 });
 
+notificationSoundButton.addEventListener("click", () => {
+  areNotificationSoundsEnabled = !areNotificationSoundsEnabled;
+  mute(areNotificationSoundsEnabled);
+  setSoundStatus(areNotificationSoundsEnabled);
+  updateNotificationSoundButton();
+});
+
 socket.on("paired", async data => {
   if (!isPaired) playSound("join");
   isSearching = false;
@@ -430,5 +461,6 @@ socket.on("connect", () => {
 });
 
 updateMediaButtons();
+updateNotificationSoundButton();
 updateStartButton();
 prepareLocalMedia();

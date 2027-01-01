@@ -53,3 +53,37 @@ a{
 #messageButton, #deleteButton{
     opacity: 0.8;
 }
+
+@media (max-width: 1100px) {
+  .history-page {
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    margin: 20px auto 64px;
+  }
+
+  .history-page article {
+    padding: 16px;
+  }
+
+  .history-page table {
+    min-width: 760px;
+  }
+
+  #messagesContent {
+    max-width: calc(100vw - 72px);
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .history-page {
+    width: calc(100% - 20px);
+    border-radius: 16px;
+  }
+
+  .history-page article {
+    padding: 12px;
+  }
+}
