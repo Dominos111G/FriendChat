@@ -35,6 +35,10 @@ względem konkretnych danych i wymogów prawnych.
 - `2` — administrator; może zarządzać kontami wszystkich poziomów i zmieniać
   poziomy uprawnień.
 W środowisku produkcyjnym wymagany jest własny, tajny `SESSION_SECRET`.
+Dozwolone domeny strony można skonfigurować przez `ALLOWED_ORIGINS`
+(lista adresów origin rozdzielona przecinkami, np.
+`https://friendchat.space,https://admin.friendchat.space`). Gdy zmienna nie jest
+ustawiona, aplikacja używa adresu `APP_URL`.
 Przed wdrożeniem sprawdź istniejące wartości `permissions`: starsza rejestracja
 ustawiała `1` każdemu nowemu kontu, a aplikacja nie zmienia automatycznie
 istniejących rekordów.
@@ -84,6 +88,7 @@ wymaga osobnej konfiguracji adresu Socket.IO i CORS.
 
 ## PACZKI NPM
 - bcryptjs@3.0.3
+- cors@2.8.6
 - dotenv@17.4.2
 - ejs@6.0.1
 - express-session@1.19.0

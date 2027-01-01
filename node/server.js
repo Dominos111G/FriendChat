@@ -33,8 +33,83 @@ const publicDir = path.join(__dirname, '..', 'public');
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', publicDir);
-app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+
+function normalizeOrigin(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function getAllowedOrigins() {
+  const configured = process.env.ALLOWED_ORIGINS || process.env.APP_URL || '';
+  const origins = configured
+    .split(',')
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+  if (process.env.NODE_ENV !== 'production') {
+    origins.push('http://localhost:3000', 'http://127.0.0.1:3000');
+  }
+  return [...new Set(origins)];
+}
+
+const allowedOrigins = getAllowedOrigins();
+
+function isOriginAllowed(origin, requestHost) {
+  const normalizedOrigin = normalizeOrigin(origin);
+  if (!normalizedOrigin) return false;
+
+  if (allowedOrigins.includes(normalizedOrigin)) return true;
+
+  // Accept the origin when it points to this server's own Host header.
+  if (requestHost) {
+    try {
+      const hostUrl = new URL(`http://${requestHost}`);
+      return normalizedOrigin === `http://${hostUrl.host}` ||
+        normalizedOrigin === `https://${hostUrl.host}`;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function getRequestOrigin(req) {
+  if (typeof req.headers.origin === 'string') return req.headers.origin;
+  if (typeof req.headers.referer === 'string') return req.headers.referer;
+  return null;
+}
+
+app.use(cors((req, callback) => {
+  const origin = req.header('Origin');
+  if (!origin) {
+    return callback(null, { origin: false, credentials: true });
+  }
+  const allowed = isOriginAllowed(origin, req.headers.host);
+  return callback(null, {
+    origin: allowed,
+    credentials: true
+  });
+}));
+
+// Reject cross-origin writes even if credentials and a session cookie are present.
+app.use((req, res, next) => {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+
+  const origin = getRequestOrigin(req);
+  if (origin && !isOriginAllowed(origin, req.headers.host)) {
+    return res.status(403).json({
+      success: false,
+      message: 'Cross-origin request blocked.'
+    });
+  }
+  return next();
+});
 
 if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET must be configured in production.');
@@ -48,6 +123,7 @@ const sessionMiddleware = session({
   cookie: { 
     secure: process.env.NODE_ENV === 'production',
     httpOnly: true,       // Chroni przed kradzieżą cookie przez skrypty JS w przeglądarce (XSS)
+    sameSite: 'lax',
     maxAge: 1000 * 60 * 60 * 24 * 7 // Czas życia sesji (np. 7 dni)
   }
 });
@@ -171,7 +247,29 @@ app.post('/api/admin/users/:userId/restore', requireModerator, restoreAdminUser)
 
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: true, methods: ['GET', 'POST'], credentials: true }
+  cors: {
+    origin: (origin, callback) => {
+      callback(null, !origin || allowedOrigins.includes(normalizeOrigin(origin)));
+    },
+    methods: ['GET', 'POST'],
+    credentials: true
+  }
+});
+io.engine.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && !isOriginAllowed(origin, req.headers.host)) {
+    res.statusCode = 403;
+    res.end('Cross-origin socket connection blocked.');
+    return;
+  }
+  return next();
+});
+io.use((socket, next) => {
+  const origin = socket.handshake.headers.origin;
+  if (origin && !isOriginAllowed(origin, socket.handshake.headers.host)) {
+    return next(new Error('Cross-origin socket connection blocked.'));
+  }
+  return next();
 });
 io.engine.use(sessionMiddleware);
 
