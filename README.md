@@ -35,6 +35,10 @@ względem konkretnych danych i wymogów prawnych.
 - `2` — administrator; może zarządzać kontami wszystkich poziomów i zmieniać
   poziomy uprawnień.
 W środowisku produkcyjnym wymagany jest własny, tajny `SESSION_SECRET`.
+Dozwolone domeny strony można skonfigurować przez `ALLOWED_ORIGINS`
+(lista adresów origin rozdzielona przecinkami, np.
+`https://friendchat.space,https://admin.friendchat.space`). Gdy zmienna nie jest
+ustawiona, aplikacja używa adresu `APP_URL`.
 Przed wdrożeniem sprawdź istniejące wartości `permissions`: starsza rejestracja
 ustawiała `1` każdemu nowemu kontu, a aplikacja nie zmienia automatycznie
 istniejących rekordów.
