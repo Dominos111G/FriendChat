@@ -14,6 +14,8 @@ const partnerDetails = document.getElementById("partnerDetails");
 const peerConfiguration = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
 };
+const CONNECTION_TIMEOUT_MS = 30000;
+const DISCONNECT_GRACE_PERIOD_MS = 10000;
 
 let localStream = null;
 let peerConnection = null;
@@ -21,6 +23,7 @@ let pendingCandidates = [];
 let isSearching = false;
 let isPaired = false;
 let mediaRequest = null;
+let connectionTimeout = null;
 
 function setStatus(message) {
   statusMessage.textContent = message;
@@ -42,6 +45,23 @@ function updateStartButton() {
       : hasRequiredMedia()
         ? "New Chat"
         : "Turn On Camera";
+}
+
+function clearConnectionTimeout() {
+  if (connectionTimeout !== null) {
+    clearTimeout(connectionTimeout);
+    connectionTimeout = null;
+  }
+}
+
+function scheduleConnectionFailure(message, delay = CONNECTION_TIMEOUT_MS) {
+  clearConnectionTimeout();
+  connectionTimeout = setTimeout(() => {
+    connectionTimeout = null;
+    if (!isPaired || peerConnection?.connectionState === "connected") return;
+    endChat();
+    setStatus(message);
+  }, delay);
 }
 
 function hasRequiredMedia() {
@@ -70,6 +90,7 @@ function clearRemoteMedia() {
 
 function endChat(notifyServer = true) {
   const wasActive = isSearching || isPaired;
+  clearConnectionTimeout();
   if (notifyServer && socket.connected) {
     socket.emit("leave");
   }
@@ -232,11 +253,17 @@ function getPeerConnection() {
   connection.onconnectionstatechange = () => {
     if (peerConnection !== connection) return;
     if (connection.connectionState === "connected") {
+      clearConnectionTimeout();
       setStatus("Video call connected.");
     } else if (connection.connectionState === "failed") {
-      setStatus("Could not establish the video connection. Check your network and try again.");
+      endChat();
+      setStatus("Video connection failed. Check your network and start a new chat.");
     } else if (connection.connectionState === "disconnected") {
       setStatus("Video connection interrupted.");
+      scheduleConnectionFailure(
+        "Video connection was lost. Check your network and start a new chat.",
+        DISCONNECT_GRACE_PERIOD_MS
+      );
     }
   };
 
@@ -352,6 +379,7 @@ socket.on("paired", async data => {
   if (!isPaired) playSound("join");
   isSearching = false;
   isPaired = true;
+  scheduleConnectionFailure("Could not establish the video connection. Check your network and start a new chat.");
   showPartnerDetails(data);
   reportControls.setRoomId(data?.roomId, socket.id, socket.connectionId);
   updateStartButton();
