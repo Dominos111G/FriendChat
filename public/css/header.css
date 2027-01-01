@@ -7,7 +7,8 @@ header {
     z-index: 1000;
     display: flex;
     justify-content: space-between; 
-    align-items: center;            
+    align-items: center;
+    gap: 16px;
     padding: 10px 20px;             
     box-sizing: border-box;         
 }
@@ -17,7 +18,12 @@ header {
 }
 #header-buttons {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 10px; 
+}
+#header-buttons form {
+    margin: 0;
 }
 #header-buttons button {
     background-color: var(--dark-buttons);
@@ -28,7 +34,48 @@ header {
     border-radius: 5px; 
     display: flex;
     align-items: center;
+    justify-content: center;
+    min-height: 40px;
 }
 #header-buttons button:hover {
     background-color: var(--dark-hover); 
+}
+#connected-users {
+    margin: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px 12px;
+        padding: 12px 16px;
+    }
+
+    #site-name {
+        margin: 0;
+    }
+
+    #connected-users {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 14px;
+    }
+
+    #header-buttons {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+        gap: 8px;
+    }
+
+    #header-buttons form,
+    #header-buttons form button {
+        width: 100%;
+    }
+
+    #header-buttons button {
+        padding: 8px 10px;
+    }
 }

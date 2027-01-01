@@ -12,9 +12,13 @@
     --light-buttons: #303030;
     --light-hover: #414141;
 }
+*, *::before, *::after {
+    box-sizing: border-box;
+}
 body{
     margin: 0px !important;
     min-height: 100vh;
+    min-width: 320px;
     display: flex;
     flex-direction: column;
     background-color: var(--dark-background);

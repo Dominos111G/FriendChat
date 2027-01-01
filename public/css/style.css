@@ -55,10 +55,22 @@
 @media screen and (max-width: 800px) {
     #panel {
         height: auto;
-        width: 90%;
-        margin: 5%;
+        width: calc(100% - 32px);
+        margin: 24px auto 64px;
+        padding: 12px;
     }
     #chat, #video {
         width: 80%;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    #panel {
+        border-radius: 16px;
+    }
+
+    #text {
+        margin-right: 0;
+        margin-left: 0;
     }
 }

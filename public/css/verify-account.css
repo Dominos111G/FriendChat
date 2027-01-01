@@ -1,6 +1,6 @@
 .shadow{
     height: auto;
-    width: 500px;
+    width: min(500px, calc(100% - 32px));
     background-color: var(--dark-panels);
     border: 2px solid black;
     border-radius: 25px;
@@ -10,6 +10,7 @@
     padding: 30px;
 }
 input{
+    max-width: 100%;
     background-color: aliceblue;
     margin-bottom: 10px;
     border-radius: 5px;
@@ -25,4 +26,15 @@ input{
 }
 #verify_button:hover, #resend_button:hover{
     background-color: var(--dark-hover);
+}
+
+@media (max-width: 480px) {
+    .shadow {
+        padding: 24px 16px;
+        margin-bottom: 64px;
+    }
+
+    #resend_button {
+        max-width: 100%;
+    }
 }

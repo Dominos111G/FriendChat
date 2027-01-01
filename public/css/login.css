@@ -9,7 +9,7 @@ label{
 }
 .shadow {
     height: auto;
-    width: 40%;
+    width: min(760px, calc(100% - 32px));
     background-color: var(--dark-panels);
     border: 2px solid black;
     border-radius: 25px;
@@ -99,5 +99,34 @@ a{
         height: auto;
         width: 90%;
         margin: auto 5% auto 5%;
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .shadow {
+        flex-direction: column;
+        gap: 24px;
+        padding: 28px 20px 64px;
+    }
+
+    .log, .reg {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 0;
+        padding: 0;
+    }
+
+    .log {
+        padding-bottom: 24px;
+        border-right: 0;
+        border-bottom: 1px solid #555;
+    }
+
+    .log h2, .reg h2 {
+        font-size: 1.25rem;
+    }
+
+    input {
+        max-width: 100%;
     }
 }
