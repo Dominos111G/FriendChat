@@ -70,10 +70,11 @@ otrzymuje informację o opuszczeniu rozmowy. Po stronie przeglądarki identyfika
 aplikacyjny jest dostępny jako `socket.connectionId` po zdarzeniu `connectionId`.
 
 Klient Socket.IO domyślnie łączy się z tym samym adresem, z którego otwarto
-stronę, zaczynając od pollingu i próbując przejść na WebSocket. Na Windowsie z
-XAMPP otwieraj stronę przez `http://localhost` i uruchom backend Node na porcie
-3000 (`node node/server.js`); klient połączy się bezpośrednio
-z `http://localhost:3000`, omijając proxy Apache dla transportu Socket.IO.
+stronę, zaczynając od pollingu i próbując przejść na WebSocket. Lokalnie na
+Windowsie uruchom backend Node na porcie 3000 (`node node/server.js`) i otwórz
+`http://localhost:3000`. Samo `http://localhost` może wyświetlić statyczny
+plik `index.html` zamiast aplikacji EJS, dopóki Apache nie zostanie
+skonfigurowany jako proxy stron do Node.
 Na serwerze Linux klient używa domeny strony, a Apache przekazuje `/socket.io/`
 do Node. Reguła w `.htaccess` wymaga włączonych modułów `mod_rewrite`,
 `mod_proxy`, `mod_proxy_http` i `mod_proxy_wstunnel`. Jeśli używasz Nginx,

@@ -57,8 +57,6 @@
     let partnerName = null;
     let partnerLoggedIn = false;
     let lastMessages = {
-      "local": [],
-      "partner": [],
       "server": "",
     }
 
@@ -176,13 +174,6 @@
         }
         const sender = data.sender;
         const message = data.message;
-        if (lastMessages.partner.includes(message)) {
-            return;
-        }
-        lastMessages.partner.push(message);
-        if (lastMessages.partner.length > 3) {
-            lastMessages.partner.splice(0,1);
-        }
         playSound("message");
         console.log(`${sender}: ${message}`);
         chat(message, sender);
@@ -250,15 +241,6 @@
         console.log("Started chat successfully");
     }
     function send(message) {
-        if (lastMessages.local.includes(message)) {
-            messageBox.value = "";
-            chat("Same massage were sent a while ago.", "server");
-            return;
-        }
-        lastMessages.local.push(message);
-        if (lastMessages.local.length > 3) {
-            lastMessages.local.splice(0,1);
-        }
         socket.timeout(5000).emit("message", { message }, (error, response) => {
           if (error) {
             chat("Message not sent: the server did not respond. Please try again.", "server");
