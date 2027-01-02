@@ -25,3 +25,8 @@ RewriteRule ^(.*)$ $1.html [L]
 
 # The root startup probe remains the Apache directory index.
 DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Cache-Control "no-store"
+</IfModule>
