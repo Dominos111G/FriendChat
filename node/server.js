@@ -24,6 +24,7 @@ import {
 import {
   getAdminUsers, requireModerator, updateAdminUser, deleteAdminUser, restoreAdminUser
 } from './controllers/adminController.js';
+import { europeanCountries } from './controllers/countryOptions.js';
 
 import { fileURLToPath } from 'url';
 
@@ -183,7 +184,13 @@ app.get('/reset-password', async (req, res) => {
     return res.status(500).send('Internal server error.');
   }
 });
-app.get('/account', (req, res) => { res.render('account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
+app.get('/account', (req, res) => {
+  res.render('account', {
+    ...getSession(req),
+    connectedUsers: connectedUsers.size,
+    europeanCountries
+  });
+});
 app.get('/verify-account', (req, res) => { res.render('verify-account', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/room/chat', (req, res) => { res.render('room/chat', { ...getSession(req), connectedUsers: connectedUsers.size }); });
 app.get('/room/video', (req, res) => { res.render('room/video', { ...getSession(req), connectedUsers: connectedUsers.size }); });

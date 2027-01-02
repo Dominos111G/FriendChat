@@ -19,7 +19,7 @@
         <dt>Name</dt><dd><%= user.username || 'Not provided' %></dd>
         <dt>Email</dt><dd><%= user.email || 'Not provided' %></dd>
         <dt>Age</dt><dd><%= user.age || 'Not provided' %></dd>
-        <dt>Country</dt><dd><%= user.country || 'Not provided' %></dd>
+        <dt>Country</dt><dd id="account-country"><%= user.country || 'Not provided' %></dd>
       </dl><br>
       <table>
         <tr>
@@ -53,7 +53,12 @@
             <td>
                 <form id="update_country">
                     <label for="new_country">New Country:</label><br>
-                    <input type="text" id="new_country" name="new_country" required><br>
+                    <select id="new_country" name="new_country" required>
+                        <option value="" disabled <%= europeanCountries.includes(user.country) ? '' : 'selected' %>>Select a European country</option>
+                        <% europeanCountries.forEach((country) => { %>
+                            <option value="<%= country %>" <%= user.country === country ? 'selected' : '' %>><%= country %></option>
+                        <% }); %>
+                    </select><br>
 
                     <button type="submit" id="change-country">Change Country</button>
                 </form>
@@ -197,9 +202,9 @@
                     throw new Error(result.message || `HTTP error! Status: ${response.status}`);
                 }
                 alert(result.message);
-                console.log('Success: ' + result.message);
+                document.getElementById('account-country').textContent = data.country;
             } catch (error) {
-                console.error('Error sending action: ', error.message);
+                alert(error.message);
             } finally {
                 document.getElementById('change-country').disabled = false;
             }

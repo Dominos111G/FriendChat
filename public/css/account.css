@@ -68,6 +68,14 @@ form {
 #change-password:hover, #open-delete-account:hover, #change-email:hover, #change-name:hover, #change-country:hover{
     background-color: var(--dark-hover);
 }
+select{
+    text-align: center;
+    background-color: aliceblue;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid black;
+    height: 25px;
+}
 @media screen and (max-width: 1100px){
     dl{ 
         grid-template-columns: 1fr; 

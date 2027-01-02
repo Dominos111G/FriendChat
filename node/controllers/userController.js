@@ -10,6 +10,7 @@ import {
 } from './firebaseController.js';
 import { sendActivationEmail, sendPasswordResetEmail } from '../verification/mailer.js';
 import { validateBirthday } from './profileValidation.js';
+import { isEuropeanCountry } from './countryOptions.js';
 import { connectedUsers } from '../holders/usersHolder.js';
 
 function isDeletedAccount(userData) {
@@ -749,8 +750,8 @@ export async function updateAbout(req, res) {
         return res.status(400).json({ success: false, message: 'Country must be a string.' });
       }
       const country = body.country.trim();
-      if (!country || country.length > 56) {
-        return res.status(400).json({ success: false, message: 'Country must be between 1 and 56 characters long.' });
+      if (!isEuropeanCountry(country)) {
+        return res.status(400).json({ success: false, message: 'Please select a valid European country.' });
       }
       updates.country = country;
       sessionUpdates.country = country;
