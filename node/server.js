@@ -150,6 +150,23 @@ function getSession(req) {
     onlineVisitors: getOnlineVisitorCount()
   };
 }
+// nie pozwala na dostęp do account nie bedąc zalogowanym.
+async function requireAuthenticated(req, res, next) {
+  try {
+    if (!req.session.user?.id) {
+      await restoreUserFromToken(req);
+    }
+
+    if (!req.session.user?.id) {
+      return res.redirect('/login');
+    }
+
+    return next();
+  } catch (err) {
+    console.error('Error while restoring authenticated session:', err);
+    return res.status(500).send('Internal server error.');
+  }
+}
 
 // Protects admin pages and templates from unauthenticated requests.
 app.use('/admin', requireModerator);
@@ -184,7 +201,7 @@ app.get('/reset-password', async (req, res) => {
     return res.status(500).send('Internal server error.');
   }
 });
-app.get('/account', (req, res) => {
+app.get('/account', requireAuthenticated, (req, res) => {
   res.render('account', {
     ...getSession(req),
     connectedUsers: connectedUsers.size,
